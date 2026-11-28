@@ -429,16 +429,18 @@ textarea.fi{min-height:120px;resize:vertical}
 .toast.show{opacity:1}
 
 /* Entry modal (first visit) */
-.entry{position:fixed;inset:0;background:rgba(10,18,30,.62);z-index:70;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;overflow:auto}
-.entry .box{width:100%;max-width:540px;background:var(--paper);border-radius:16px;padding:36px 36px 28px;position:relative;box-shadow:0 24px 64px rgba(0,0,0,.35)}
-.entry .box .ic{width:44px;height:44px;border-radius:10px;background:var(--navy);display:grid;place-items:center;margin-bottom:14px}
-.entry h2{font-size:28px;line-height:1.15}
-.entry p{font-size:16px;color:var(--ink2);margin-top:10px}
-.entry .btn{margin-top:18px}
-.entry .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:13.5px;color:var(--mut);flex-wrap:wrap}
-.entry .foot a{color:var(--gold);font-weight:600;text-decoration:underline}
-.entry .x{position:absolute;top:12px;right:12px}
-@media(max-width:520px){.entry .box{padding:28px 22px 22px}.entry h2{font-size:23px}}
+.entry{position:fixed;inset:0;background:rgba(10,18,30,.62);z-index:70;display:flex;align-items:flex-start;justify-content:center;padding:10vh 16px 16px;overflow:auto}
+.entry .box{width:100%;max-width:440px;background:var(--paper);border-radius:16px;padding:34px 30px 22px;position:relative;box-shadow:0 24px 64px rgba(0,0,0,.35);text-align:center}
+.entry .box .ic{width:46px;height:46px;border-radius:12px;background:var(--navy);display:grid;place-items:center;margin:0 auto 14px}
+.entry h2{font-size:25px;line-height:1.18;margin:4px 0 0}
+.entry p{font-size:15.5px;line-height:1.55;color:var(--ink2);margin-top:8px}
+.entry .btn{display:block;width:100%;margin-top:20px;padding:14px 18px;font-size:16px;text-align:center;touch-action:manipulation}
+.entry .notnow{display:block;width:100%;margin-top:6px;padding:11px;background:none;border:0;font:inherit;font-size:14px;color:var(--mut);cursor:pointer;touch-action:manipulation}
+.entry .notnow:hover{color:var(--ink2)}
+.entry .alt{margin-top:10px;padding-top:14px;border-top:1px solid var(--line2);font-size:13.5px}
+.entry .alt a{color:var(--gold);font-weight:600;text-decoration:underline}
+.entry .x{position:absolute;top:8px;right:8px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+@media(max-width:520px){.entry .box{padding:28px 20px 18px}.entry h2{font-size:22px}}
 
 /* Broker profile page (static, generated) */
 .phero{display:flex;gap:20px;align-items:flex-start;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:24px;margin:24px 0 16px;box-shadow:var(--shadow)}
@@ -476,3 +478,4 @@ textarea.fi{min-height:120px;resize:vertical}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 16px;flex-wrap:wrap}
 .tabs button{padding:10px 14px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button.on{color:var(--ink);border-color:var(--gold2)}
+.entry .box:focus{outline:none}

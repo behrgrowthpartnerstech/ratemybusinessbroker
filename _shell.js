@@ -91,21 +91,28 @@
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-labelledby', 'entry-h');
-    el.innerHTML = '<div class="box">'
+    el.innerHTML = '<div class="box" tabindex="-1">'
       + '<button class="x" type="button" aria-label="Close" data-close>&#10005;</button>'
       + '<div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dfa920" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>'
       + '<h2 id="entry-h" class="serif">Are you a prospective seller looking for the perfect broker?</h2>'
       + '<p>Take a two-minute quiz and we’ll find them for you — matched on your location, industry, and what matters most to you.</p>'
       + '<a class="btn gold" href="/find-my-perfect-broker.html">Take the quiz</a>'
-      + '<div class="foot"><button type="button" class="lnk" data-close style="color:var(--mut)">Not right now</button>'
-      + '<a href="/claim.html">Are you a broker? Claim your page</a></div>'
+      + '<button type="button" class="notnow" data-close>Not right now</button>'
+      + '<div class="alt"><a href="/claim.html">Are you a broker? Claim your page</a></div>'
       + '</div>';
-    function close() { try { localStorage.setItem('tbi.entry.seen', '1'); } catch (e) {} el.remove(); document.removeEventListener('keydown', onKey); }
+    function seen() { try { localStorage.setItem('tbi.entry.seen', '1'); } catch (e) {} }
+    function close() { seen(); el.remove(); document.removeEventListener('keydown', onKey); }
     function onKey(e) { if (e.key === 'Escape') close(); }
-    el.addEventListener('click', function (e) { if (e.target === el || e.target.closest('[data-close]')) close(); });
-    el.querySelector('a.btn').addEventListener('click', function () { try { localStorage.setItem('tbi.entry.seen', '1'); } catch (e) {} });
+    el.addEventListener('click', function (e) { if (e.target === el) close(); });
+    el.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', close); });
+    el.querySelector('a.btn').addEventListener('click', seen);
     document.addEventListener('keydown', onKey);
-    setTimeout(function () { if (!document.querySelector('.overlay')) document.body.appendChild(el); }, 2500);
+    setTimeout(function () {
+      if (document.querySelector('.overlay')) return;
+      seen(); // mark shown immediately, so it never nags the same browser twice
+      document.body.appendChild(el);
+      try { el.querySelector('.box').focus({ preventScroll: true }); } catch (e) {}
+    }, 2500);
   }
 
   function mount() {

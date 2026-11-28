@@ -41,6 +41,16 @@
     </div>
     <p class="hint" style="margin-top:14px">Not listed at all? <a href="/write-a-review.html">Ask a past client to add you with a review</a>, or <a href="mailto:hello@ratemybusinessbroker.com?subject=Please%20list%20me">email us your details</a>. Listing is always free.</p>
   </div>
+
+  <div class="panel section" id="badge">
+    <h2 style="font-size:20px">Put your rating on your website</h2>
+    <p class="sub" style="margin-top:8px">Add this badge to your site and it links straight to your profile, where prospects can read your independent client reviews. Clients trust a rating they can check over one you assert — brokers who show theirs convert the skeptics. Free for every listed broker; looks best once you've claimed and verified.</p>
+    <p style="margin:14px 0 10px"><img src="/badge.svg" alt="Rated on The Broker Index" width="240" height="52" style="display:block"></p>
+    <label class="fl" for="badge-code">Copy this HTML into your site (footer, bio page, or contact page)</label>
+    <textarea class="fi" id="badge-code" readonly rows="4" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;min-height:92px" onclick="this.select()"></textarea>
+    <div style="margin-top:10px"><button class="btn line" type="button" onclick="copyBadge()">Copy code</button>
+    <span class="hint" style="margin-left:10px">Pick your listing above and the code points at your own page.</span></div>
+  </div>
 </main>
 <div id="site-footer"></div>
 <div id="modals"></div><div class="toast" id="toast"></div>
@@ -51,7 +61,10 @@
 const $=TBI.$, esc=TBI.esc; let q='', bid=null;
 function dd(){ const box=$('#dd'), s=q.trim().toLowerCase(); const hits=s?TBI.brokers.filter(b=>(b.name+' '+b.firm).toLowerCase().includes(s)).slice(0,8):[]; box.innerHTML=hits.length?hits.map(b=>`<button type="button" onclick="pick('${b.id}')"><span><b>${esc(b.name)}</b> · ${esc(b.firm)}${b.claimed_by?' <span class="vpill">✓ claimed</span>':''}</span><span style="color:var(--mut)">${esc(b.city!=='—'?b.city+', ':'')}${esc(b.state)}</span></button>`).join(''):`<div class="none">${s?'No match':'Type to search'}</div>`; box.hidden=false; }
 document.addEventListener('click',e=>{ if(!e.target.closest('.combo')) $('#dd').hidden=true; });
-function pick(id){ const b=TBI.brokers.find(x=>x.id===id); bid=id; $('#bq').value=b.name; $('#dd').hidden=true; $('#picked').innerHTML=b.claimed_by?`<div class="notice" style="margin-top:10px"><span>This profile is already claimed. If that's wrong, <a href="mailto:hello@ratemybusinessbroker.com?subject=Claim%20dispute">email us</a>.</span></div>`:`<div class="hint" style="margin-top:8px">Claiming <b>${esc(b.name)}</b> · ${esc(b.firm)} · <a href="/broker-${esc(b.slug)}.html" target="_blank">view page</a></div>`; $('#claimform').hidden=!!b.claimed_by; }
+function pick(id){ const b=TBI.brokers.find(x=>x.id===id); bid=id; $('#bq').value=b.name; $('#dd').hidden=true; $('#picked').innerHTML=b.claimed_by?`<div class="notice" style="margin-top:10px"><span>This profile is already claimed. If that's wrong, <a href="mailto:hello@ratemybusinessbroker.com?subject=Claim%20dispute">email us</a>.</span></div>`:`<div class="hint" style="margin-top:8px">Claiming <b>${esc(b.name)}</b> · ${esc(b.firm)} · <a href="/broker-${esc(b.slug)}.html" target="_blank">view page</a></div>`; $('#claimform').hidden=!!b.claimed_by; setBadge(b.slug); }
+function setBadge(slug){ const url='https://ratemybusinessbroker.com/'+(slug?('broker-'+slug+'.html'):''); $('#badge-code').value='<a href="'+url+'?utm_source=badge" title="Independent client reviews on The Broker Index">\n  <img src="https://ratemybusinessbroker.com/badge.svg" alt="Rated on The Broker Index" width="240" height="52" style="border:0">\n</a>'; }
+async function copyBadge(){ const t=$('#badge-code'); t.select(); try{ await navigator.clipboard.writeText(t.value); TBI.toast('Badge code copied'); }catch(e){ try{ document.execCommand('copy'); TBI.toast('Badge code copied'); }catch(e2){ TBI.toast('Select the code and copy it'); } } try{gtag('event','badge_copy');}catch(e){} }
+setBadge('');
 async function submitClaim(){
   const m=$('#msg'); if(!TBI.user) return TBI.openAuth('Sign in to claim your profile');
   const email=$('#c-email').value.trim(); if(!bid){m.className='msg err';m.textContent='Pick your listing first.';return;} if(!/.+@.+\..+/.test(email)){m.className='msg err';m.textContent='Enter a valid work email.';return;}

@@ -216,7 +216,7 @@ def gen_broker_page(b, n_state):
   <div class="panel section">
     <h2 style="font-size:20px">About this listing</h2>
     <p style="margin-top:8px;font-size:15px;line-height:1.6;color:var(--ink2)">{esc(name)} is a business broker{firm_sent}{' based in ' + esc(loc_long) if loc_long else ''}.{spec_sent}{state_link} Clients who have worked with {esc(first)} rate the experience on six parameters — professionalism, transparency, consistency, collaboration, command of the deal, and quality of documentation — separately as buyers and as sellers, under our <a href="/methodology.html">published methodology</a>. Listings are free, rankings cannot be bought, and every review is screened before publication.</p>
-    <p style="margin-top:10px;font-size:14px;color:var(--ink2)">Choosing a broker? <a href="/find-my-perfect-broker.html">Get matched</a> on location, industry and what matters to you; price your business first with the <a href="/business-valuation-calculator.html">valuation calculator</a>; and run any candidate past <a href="/can-i-trust-my-ma-broker.html">the 12 red flags</a> before signing an exclusive listing.</p>
+    <p style="margin-top:10px;font-size:14px;color:var(--ink2)">Choosing a broker? <a href="/find-my-perfect-broker.html">Get matched</a> on location, industry and what matters to you; price your business first with the <a href="/business-valuation-calculator.html">valuation calculator</a>; and run any candidate past <a href="/can-i-trust-my-ma-broker.html">the 12 red flags</a> before signing an exclusive listing. Before the first meeting, read <a href="/questions-to-ask-a-business-broker.html">the eight questions worth asking any broker</a>, <a href="/how-business-brokers-get-paid.html">how broker fees actually work</a>, and <a href="/business-broker-listing-agreement-red-flags.html">the listing-agreement clauses to catch before you sign</a> — three short reads that can save a five-figure mistake.</p>
   </div>
 
   {claim_html}
@@ -341,6 +341,20 @@ def gen_state_page(st, brokers):
   <p>Look them up here for client ratings, ask for references from recently closed deals in your size range, and confirm relevant credentials (CBI, M&amp;AMI) and any state license requirements. Our guide to <a href="/can-i-trust-my-ma-broker.html">vetting an M&amp;A broker</a> walks through the full checklist.</p>
   <h3>How much do business brokers charge in {name}?</h3>
   <p>The same national patterns apply in {name}: 8–12% success fees under $2M (10% typical), Double Lehman tiers above that, and $10k–$25k minimum fees. Full breakdown in <a href="/how-business-brokers-get-paid.html">our fee guide</a>.</p>
+
+  <div class="panel" style="margin-top:34px">
+    <b>Guides worth reading before you hire in {name}</b>
+    <p class="sub" style="margin-top:8px;line-height:1.9">
+      <a href="/questions-to-ask-a-business-broker.html">8 questions to ask a business broker</a> &nbsp;·&nbsp;
+      <a href="/business-broker-listing-agreement-red-flags.html">Listing-agreement red flags</a> &nbsp;·&nbsp;
+      <a href="/how-do-business-brokers-value-a-business.html">How brokers value a business</a> &nbsp;·&nbsp;
+      <a href="/what-is-sde.html">What is SDE?</a> &nbsp;·&nbsp;
+      <a href="/how-long-does-it-take-to-sell-a-business.html">How long a sale takes</a> &nbsp;·&nbsp;
+      <a href="/how-to-prepare-your-business-for-sale.html">Preparing your business for sale</a> &nbsp;·&nbsp;
+      <a href="/due-diligence-when-buying-a-business.html">Due diligence for buyers</a> &nbsp;·&nbsp;
+      <a href="/articles.html">All guides →</a>
+    </p>
+  </div>
 
   <div class="cta">
     <h4>Rate a {name} broker you've worked with</h4>

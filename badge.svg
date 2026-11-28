@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="52" viewBox="0 0 240 52" role="img" aria-label="Rated on The Broker Index">
+  <rect x="0.5" y="0.5" width="239" height="51" rx="10" fill="#14293f" stroke="#dfa920"/>
+  <rect x="9" y="10" width="32" height="32" rx="8" fill="#dfa920"/>
+  <text x="25" y="33" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="21" font-weight="bold" fill="#14293f">B</text>
+  <text x="52" y="22" font-family="Verdana, Arial, sans-serif" font-size="9" letter-spacing="1.6" fill="#dfa920">RATED ON</text>
+  <text x="52" y="40" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#f2ede2">The Broker Index</text>
+</svg>
