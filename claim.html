@@ -31,13 +31,14 @@
     <div class="combo" style="margin-top:10px"><input class="fi" id="bq" autocomplete="off" placeholder="Your name or firm" oninput="q=this.value;dd()" onfocus="dd()"><div class="dd" id="dd" hidden></div></div>
     <div id="picked"></div>
     <div id="claimform" hidden>
+      <div id="emailnudge"></div>
       <label class="fl" for="c-email">Work email at your firm <span class="req">*</span></label><input class="fi" id="c-email" type="email" placeholder="you@yourfirm.com">
       <div class="hint">Fastest path: an email at the firm's own domain. Personal addresses are accepted but need another check.</div>
       <label class="fl" for="c-method">How should we verify you?</label>
       <select class="fi" id="c-method"><option value="email">Email at my firm's domain (automatic)</option><option value="linkedin">Message from my LinkedIn profile</option><option value="phone">Call the number on my firm's website</option><option value="other">Other — I'll explain below</option></select>
       <label class="fl" for="c-ev">Anything that helps us confirm it's you</label><textarea class="fi" id="c-ev" maxlength="500" style="min-height:80px" placeholder="LinkedIn URL, firm bio page, license number…"></textarea>
       <div class="msg" id="msg"></div>
-      <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn gold" id="btn" onclick="submitClaim()">Submit claim</button><span class="hint">Reviewed by a person, usually within two business days.</span></div>
+      <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn gold" id="btn" onclick="submitClaim()">Submit claim</button><span class="hint">Signed in with your work email? You&rsquo;re verified right away. Other emails are checked by hand within two business days.</span></div>
     </div>
     <p class="hint" style="margin-top:14px">Not listed at all? <a href="/write-a-review.html">Ask a past client to add you with a review</a>, or <a href="mailto:hello@ratemybusinessbroker.com?subject=Please%20list%20me">email us your details</a>. Listing is always free.</p>
   </div>
@@ -61,10 +62,28 @@
 const $=TBI.$, esc=TBI.esc; let q='', bid=null;
 function dd(){ const box=$('#dd'), s=q.trim().toLowerCase(); const hits=s?TBI.brokers.filter(b=>(b.name+' '+b.firm).toLowerCase().includes(s)).slice(0,8):[]; box.innerHTML=hits.length?hits.map(b=>`<button type="button" onclick="pick('${b.id}')"><span><b>${esc(b.name)}</b> · ${esc(b.firm)}${b.claimed_by?' <span class="vpill">✓ claimed</span>':''}</span><span style="color:var(--mut)">${esc(b.city!=='—'?b.city+', ':'')}${esc(b.state)}</span></button>`).join(''):`<div class="none">${s?'No match':'Type to search'}</div>`; box.hidden=false; }
 document.addEventListener('click',e=>{ if(!e.target.closest('.combo')) $('#dd').hidden=true; });
-function pick(id){ const b=TBI.brokers.find(x=>x.id===id); bid=id; $('#bq').value=b.name; $('#dd').hidden=true; $('#picked').innerHTML=b.claimed_by?`<div class="notice" style="margin-top:10px"><span>This profile is already claimed. If that's wrong, <a href="mailto:hello@ratemybusinessbroker.com?subject=Claim%20dispute">email us</a>.</span></div>`:`<div class="hint" style="margin-top:8px">Claiming <b>${esc(b.name)}</b> · ${esc(b.firm)} · <a href="/broker-${esc(b.slug)}.html" target="_blank">view page</a></div>`; $('#claimform').hidden=!!b.claimed_by; setBadge(b.slug); }
+function pick(id){ const b=TBI.brokers.find(x=>x.id===id); bid=id; $('#bq').value=b.name; $('#dd').hidden=true; $('#picked').innerHTML=b.claimed_by?`<div class="notice" style="margin-top:10px"><span>This profile is already claimed. If that's wrong, <a href="mailto:hello@ratemybusinessbroker.com?subject=Claim%20dispute">email us</a>.</span></div>`:`<div class="hint" style="margin-top:8px">Claiming <b>${esc(b.name)}</b> · ${esc(b.firm)} · <a href="/broker-${esc(b.slug)}.html" target="_blank">view page</a></div>`; $('#claimform').hidden=!!b.claimed_by; setBadge(b.slug); nudge(); }
 function setBadge(slug){ const url='https://ratemybusinessbroker.com/'+(slug?('broker-'+slug+'.html'):''); $('#badge-code').value='<a href="'+url+'?utm_source=badge" title="Independent client reviews on The Broker Index">\n  <img src="https://ratemybusinessbroker.com/badge.svg" alt="Rated on The Broker Index" width="240" height="52" style="border:0">\n</a>'; }
 async function copyBadge(){ const t=$('#badge-code'); t.select(); try{ await navigator.clipboard.writeText(t.value); TBI.toast('Badge code copied'); }catch(e){ try{ document.execCommand('copy'); TBI.toast('Badge code copied'); }catch(e2){ TBI.toast('Select the code and copy it'); } } try{gtag('event','badge_copy');}catch(e){} }
 setBadge('');
+const FREE=['gmail.com','googlemail.com','yahoo.com','outlook.com','hotmail.com','aol.com','icloud.com','me.com','live.com','msn.com','comcast.net','att.net','verizon.net','protonmail.com','proton.me','ymail.com','mail.com','gmx.com'];
+function siteDomain(w){ try{ return new URL(/^https?:/i.test(w||'')?w:'https://'+w).hostname.replace(/^www\./,'').toLowerCase(); }catch(e){ return ''; } }
+function lastName(n){ const p=String(n||'').replace(/["'‘’“”][^"'‘’“”]*["'‘’“”]/g,' ').replace(/,.*$/,'').toLowerCase().split(/\s+/).map(w=>w.replace(/[^a-z]/g,'')).filter(w=>w&&!['jr','sr','ii','iii','iv','cbi','cpa','mba','cba','cmap','cepa'].includes(w)); return p[p.length-1]||''; }
+function instantFor(email,b){ const [loc,dom]=String(email||'').toLowerCase().split('@'); const sd=siteDomain(b&&b.website), ln=lastName(b&&b.name); return !!(dom&&sd&&!FREE.includes(dom)&&(dom===sd||sd.endsWith('.'+dom))&&ln&&loc.replace(/[^a-z]/g,'').includes(ln)); }
+function nudge(){
+  const b=TBI.brokers.find(x=>x.id===bid), box=$('#emailnudge'); if(!b||!box) return;
+  const sd=siteDomain(b.website), eg=sd?'you@'+esc(sd):'your work email';
+  const u=TBI.user, ue=u&&u.email?String(u.email).toLowerCase():'';
+  if(ue && instantFor(ue,b)){
+    box.innerHTML=`<div class="notice" style="margin:0 0 12px"><span>You&rsquo;re signed in as <b>${esc(ue)}</b>, which matches your firm&rsquo;s website. You&rsquo;ll be verified as soon as you submit.</span></div>`;
+    if(!$('#c-email').value) $('#c-email').value=ue;
+  } else if(ue){
+    box.innerHTML=`<div class="notice" style="margin:0 0 12px"><span>You&rsquo;re signed in as <b>${esc(ue)}</b>. To be verified right away, sign in with your work email (${eg}) instead. <a href="#" onclick="event.preventDefault();switchEmail()">Switch email</a></span></div>`;
+  } else {
+    box.innerHTML=`<div class="notice" style="margin:0 0 12px"><span>Sign in with your work email (${eg}) and you&rsquo;ll be verified right away. <a href="#" onclick="event.preventDefault();TBI.openAuth('Sign in with your work email')">Sign in</a></span></div>`;
+  }
+}
+async function switchEmail(){ await TBI.signOut(); TBI.openAuth('Sign in with your work email'); }
 async function submitClaim(){
   const m=$('#msg'); if(!TBI.user) return TBI.openAuth('Sign in to claim your profile');
   const email=$('#c-email').value.trim(); if(!bid){m.className='msg err';m.textContent='Pick your listing first.';return;} if(!/.+@.+\..+/.test(email)){m.className='msg err';m.textContent='Enter a valid work email.';return;}
@@ -72,7 +91,8 @@ async function submitClaim(){
   const r=await TBI.sb.from('broker_claims').insert({broker_id:bid,user_id:TBI.user.id,work_email:email,method:$('#c-method').value,evidence:$('#c-ev').value.trim()});
   $('#btn').disabled=false;
   if(r.error){m.className='msg err';m.textContent=/unique|duplicate/i.test(r.error.message)?'You already have a claim on this profile — we’ll be in touch.':r.error.message;return;}
-  m.className='msg ok'; m.textContent='Claim received. We’ll verify and email you — usually within two business days.'; try{gtag('event','claim_submit');}catch(e){}
+  let st=''; try{ const c=await TBI.sb.from('broker_claims').select('status').eq('broker_id',bid).eq('user_id',TBI.user.id).maybeSingle(); st=c&&c.data&&c.data.status||''; }catch(e){}
+  m.className='msg ok'; m.textContent= st==='approved' ? 'You’re verified. Check your email for next steps.' : 'Claim received. We’ll check it by hand and email you within two business days.'; try{gtag('event','claim_submit');}catch(e){}
 }
 (async()=>{ await TBI.ready; await TBI.load(); const s=TBI.qs('broker'); if(s){const b=TBI.brokers.find(x=>x.slug===s); if(b) pick(b.id);} })();
 </script>
