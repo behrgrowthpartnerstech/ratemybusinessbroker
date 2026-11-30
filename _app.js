@@ -194,8 +194,9 @@
     var now = Date.now(), by = {};
     T.reviews.forEach(function (r) {
       var vals = Object.keys(r.ratings || {}).map(function (k) { return Number(r.ratings[k]); }).filter(function (v) { return v >= 1 && v <= 5; });
-      if (!vals.length || !r.broker_id) return;
-      var overall = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+      var ov = Number(r.overall);
+      if ((!vals.length && !(ov >= 1 && ov <= 5)) || !r.broker_id) return;
+      var overall = (ov >= 1 && ov <= 5) ? ov : vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
       var tier = (T.profilesById[r.author_id] || {}).tier === 'verified' ? 1.0 : 0.55;
       var months = Math.max(0, (now - new Date(r.created_at).getTime()) / (30.44 * 864e5));
       var w = tier * Math.pow(0.5, months / 18);
@@ -224,7 +225,7 @@
   T.modeScore = function (bid, mode) { var s = T.scores[bid]; if (!s) return null; return mode === 'overall' ? T.shown(s) : T.shownSide(s, mode); };
   T.fmt = function (v) { return v.toFixed(2); };
   T.confClass = function (c) { return c === 'Established' ? 'est' : c === 'Early' ? 'early' : 'prov'; };
-  T.reviewOverall = function (r) { var v = Object.keys(r.ratings || {}).map(function (k) { return Number(r.ratings[k]); }).filter(function (x) { return x >= 1; }); return v.length ? to10(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null; };
+  T.reviewOverall = function (r) { if (Number(r.overall) >= 1 && Number(r.overall) <= 5) return to10(Number(r.overall)); var v = Object.keys(r.ratings || {}).map(function (k) { return Number(r.ratings[k]); }).filter(function (x) { return x >= 1; }); return v.length ? to10(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null; };
 
   /* firm-level aggregation (rankings page & brokerage reports)
      firm score 70% (volume-weighted mean of ranked agents) + consistency 20%
