@@ -39,7 +39,8 @@ def city_slug(name): return re.sub(r'(^-|-$)', '', re.sub(r'[^a-z0-9]+', '-', na
 # States whose regulators require a real estate license to broker business sales
 # (businessbrokeragepress.com/industry-resources/state-licensing/, checked Nov 2026).
 RE_LICENSE_STATES = {'AK','AZ','CA','CO','FL','GA','ID','MN','NE','NV','OR','SD','UT','WA','WI','WY'}
-CITY_PAGE_MIN = 5      # a city gets its own page at this many listed brokers
+CITY_PAGE_MIN = 3      # a city gets its own page at this many listed brokers (GSC 11/29: city queries rank 7–30, states 60–90)
+PEER_LINKS_MAX = 8     # max "other brokers at this firm / in this city" links on a broker page
 FIRM_PAGE_MIN = 4      # a brand gets a reviews page at this many listed brokers
 
 # National brokerage brands that get a "<brand>-reviews.html" page. Matching is by
@@ -204,7 +205,8 @@ def specialty_text(spec):
     return ', '.join(parts[:-1]) + ' and ' + parts[-1]
 
 # ---------------------------------------------------------------- broker pages
-def gen_broker_page(b, n_state):
+def gen_broker_page(b, n_state, ctx=None):
+    ctx = ctx or {}
     name, firm, city, st = b['name'], b['firm'], b['city'], b['state']
     st_name = STATES.get(st, '')
     fname = broker_fname(b)
@@ -216,10 +218,20 @@ def gen_broker_page(b, n_state):
     first = name.split(' ')[0].strip('‘’“”\'"')
     firm_txt = f' of {firm}' if firm and firm != 'Independent' else ''
 
-    title = f"{name} — Business Broker{' in ' + loc if loc else ''} | Reviews & Ratings | The Broker Index"
-    desc = (f"How sellers and buyers rate {name}{firm_txt}" + (f", business broker in {loc_long}" if loc_long else '') +
-            f". Independent reviews on professionalism, transparency, negotiation and paperwork" + (f"; focus on {spec}" if spec else '') +
-            f". Worked with {first}? Add your review.")
+    firm_ok = firm and firm not in ('Independent', '—')
+    contact = 'Phone, Website & Reviews' if (b['phone'] and b['website']) else ('Phone & Reviews' if b['phone'] else ('Website & Reviews' if b['website'] else 'Contact & Reviews'))
+    title = f"{name}{', ' + firm if firm_ok else ''} — {contact}{' | ' + loc if loc else ''}"
+    # keep under ~70 chars: drop location, then firm, then location again from the short form
+    for cand in (f"{name}{', ' + firm if firm_ok else ''} — {contact}",
+                 f"{name} — Business Broker {contact}{' | ' + loc if loc else ''}",
+                 f"{name} — {contact}{' | ' + loc if loc else ''}",
+                 f"{name} — {contact}"):
+        if len(title) <= 78: break
+        title = cand
+    desc = (f"{name}{', ' + firm if firm_ok else ''}" + (f" — business broker in {loc_long}" if loc_long else ' — business broker') + '.'
+            + (f" Phone: {b['phone']}." if b['phone'] else '') + (' Website and' if b['website'] else '')
+            + f" independent client reviews from sellers and buyers" + (f"; focus on {spec}" if spec else '') + f". Worked with {first}? Rate them.")
+    desc = desc.replace('. independent', '. Independent')
 
     person = {"@context":"https://schema.org","@type":"Person","name":name,"jobTitle":"Business Broker",
               "url":f"{SITE}/{fname}","description":desc}
@@ -227,6 +239,7 @@ def gen_broker_page(b, n_state):
     if b['photo']: person["image"] = b['photo']
     same = [u for u in (b['linkedin'], b['website']) if u]
     if same: person["sameAs"] = same
+    if b['phone']: person["telephone"] = b['phone']
     if st_name:
         addr = {"@type":"PostalAddress","addressRegion":st}
         if city and city != '—': addr["addressLocality"] = city
@@ -236,6 +249,8 @@ def gen_broker_page(b, n_state):
         {"@type":"ListItem","position":2,"name":"Brokers by state","item":SITE+"/business-brokers-by-state.html"}]}
     if st_name:
         crumbs["itemListElement"].append({"@type":"ListItem","position":3,"name":f"Business Brokers in {st_name}","item":f"{SITE}/business-brokers-in-{state_slug(st_name)}.html"})
+    if ctx.get('city_page'):
+        crumbs["itemListElement"].append({"@type":"ListItem","position":len(crumbs["itemListElement"])+1,"name":f"{city}, {st}","item":f"{SITE}/{ctx['city_page']}"})
     crumbs["itemListElement"].append({"@type":"ListItem","position":len(crumbs["itemListElement"])+1,"name":name,"item":f"{SITE}/{fname}"})
     jsonld = ('<script type="application/ld+json">\n' + json.dumps(person, ensure_ascii=False) + '\n</script>\n'
               '<script type="application/ld+json">\n' + json.dumps(crumbs, ensure_ascii=False) + '\n</script>')
@@ -267,7 +282,7 @@ def gen_broker_page(b, n_state):
 
     body = f'''
 <main class="wide app">
-  <div class="crumb"><a href="/">Home</a> › <a href="/business-brokers-by-state.html">Brokers by state</a>{' › <a href="/business-brokers-in-' + state_slug(st_name) + '.html">' + esc(st_name) + '</a>' if st_name else ''} › {esc(name)}</div>
+  <div class="crumb"><a href="/">Home</a> › <a href="/business-brokers-by-state.html">Brokers by state</a>{' › <a href="/business-brokers-in-' + state_slug(st_name) + '.html">' + esc(st_name) + '</a>' if st_name else ''}{' › <a href="/' + ctx['city_page'] + '">' + esc(city) + '</a>' if ctx.get('city_page') else ''} › {esc(name)}</div>
 
   <div class="phero">
     {face}
@@ -291,7 +306,11 @@ def gen_broker_page(b, n_state):
     <p style="margin-top:10px;font-size:14px;color:var(--ink2)">Choosing a broker? <a href="/find-my-perfect-broker.html">Get matched</a> on location, industry and what matters to you; price your business first with the <a href="/business-valuation-calculator.html">valuation calculator</a>; and run any candidate past <a href="/can-i-trust-my-ma-broker.html">the 12 red flags</a> before signing an exclusive listing. Before the first meeting, read <a href="/questions-to-ask-a-business-broker.html">the eight questions worth asking any broker</a>, <a href="/how-business-brokers-get-paid.html">how broker fees actually work</a>, and <a href="/business-broker-listing-agreement-red-flags.html">the listing-agreement clauses to catch before you sign</a> — three short reads that can save a five-figure mistake.</p>
   </div>
 
+  {peer_links_html(b, ctx)}
+
   {claim_html}
+
+  {badge_html(b, first)}
 
   <div class="cta">
     <h4>Worked with {esc(first)}? Rate the experience</h4>
@@ -302,6 +321,53 @@ def gen_broker_page(b, n_state):
 <script>document.addEventListener('DOMContentLoaded',function(){{ var t=setInterval(function(){{ if(window.TBI){{ clearInterval(t); TBI.ready.then(function(){{ TBI.renderBrokerLive({json.dumps(b['slug'])}, document.getElementById('live')); }}); }} }},30); }});</script>'''
     if agg_ld: jsonld += '\n<script type="application/ld+json">\n' + json.dumps(agg_ld, ensure_ascii=False) + '\n</script>'
     return head(title, desc, fname, jsonld, ogimg=b['photo'] or None) + body + FOOT
+
+def badge_html(b, first):
+    """Backlink + review engine: an embeddable badge for the broker's own site, and a
+    ready-to-send review link for their past clients."""
+    page = f"{SITE}/{broker_fname(b)}"
+    rlink = f"{SITE}/write-a-review.html?broker={b['slug']}"
+    snippet = (f'<a href="{page}" title="{esc(b["name"])} on The Broker Index">'
+               f'<img src="{SITE}/badge-rated.svg" alt="{esc(b["name"])}: client reviews on The Broker Index" width="220" height="64"></a>')
+    return f'''<details class="panel section" {'open' if b['claimed_by'] else ''}>
+    <summary style="cursor:pointer;font-weight:700">Are you {esc(first)}? Get your review badge &amp; review link</summary>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;margin-top:14px">
+      <div><b>1 · Ask past clients for a review</b>
+        <p class="sub" style="margin-top:6px">Send this link to every seller and buyer you've worked with. It opens the review form with you already selected.</p>
+        <input readonly value="{esc(rlink)}" onclick="this.select()" style="width:100%;margin-top:8px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px">
+        <button type="button" class="btn sm line" style="margin-top:8px" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.previousElementSibling.value);this.textContent='Copied ✓'">Copy link</button></div>
+      <div><b>2 · Add the badge to your website</b>
+        <p class="sub" style="margin-top:6px">Shows clients you're independently rated and sends them straight to your reviews. Paste this into your site's HTML:</p>
+        <a href="{page}"><img src="/badge-rated.svg" alt="Rated on The Broker Index" width="220" height="64" style="margin-top:8px"></a>
+        <textarea readonly onclick="this.select()" rows="3" style="width:100%;margin-top:8px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:12px/1.4 ui-monospace,monospace">{esc(snippet)}</textarea>
+        <button type="button" class="btn sm line" style="margin-top:8px" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.previousElementSibling.value);this.textContent='Copied ✓'">Copy code</button></div>
+    </div>
+  </details>'''
+
+def peer_links_html(b, ctx):
+    """Internal links: other brokers at the same firm, and in the same city."""
+    out = ''
+    def lst(peers):
+        return ''.join(f'<li><a href="/{broker_fname(p)}">{esc(p["name"])}</a>'
+                       + (f' <span style="color:var(--mut)">· {esc(p["firm"])}</span>' if p.get('firm') and p['firm'] != b['firm'] else '')
+                       + '</li>' for p in peers[:PEER_LINKS_MAX])
+    firm_peers, city_peers = ctx.get('firm_peers') or [], ctx.get('city_peers') or []
+    firm_ids = {p['slug'] for p in firm_peers[:PEER_LINKS_MAX]}
+    city_peers = [p for p in city_peers if p['slug'] not in firm_ids]   # don't list anyone twice
+    cols = ''
+    if firm_peers:
+        more = f'<p style="margin-top:8px;font-size:13.5px"><a href="/{ctx["brand_page"]}">All {esc(ctx["brand_name"])} brokers →</a></p>' if ctx.get('brand_page') else ''
+        cols += (f'<div><h2 style="font-size:18px">Other brokers at {esc(b["firm"])}</h2>'
+                 f'<ul style="margin-top:8px;padding-left:18px;line-height:1.8;font-size:14.5px">{lst(firm_peers)}</ul>{more}</div>')
+    if city_peers or ctx.get('city_page'):
+        city = b['city']
+        more = (f'<p style="margin-top:8px;font-size:13.5px"><a href="/{ctx["city_page"]}">All business brokers in {esc(city)} →</a></p>' if ctx.get('city_page')
+                else (f'<p style="margin-top:8px;font-size:13.5px"><a href="/{ctx["state_page"]}">All business brokers in {esc(ctx["state_name"])} →</a></p>' if ctx.get('state_page') else ''))
+        cols += (f'<div><h2 style="font-size:18px">Other business brokers in {esc(city)}</h2>'
+                 + (f'<ul style="margin-top:8px;padding-left:18px;line-height:1.8;font-size:14.5px">{lst(city_peers)}</ul>' if city_peers else '') + f'{more}</div>')
+    if cols:
+        out = f'<div class="panel section" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px">{cols}</div>'
+    return out
 
 def static_reviews_block(b, revs, first, review_url):
     """Static HTML for the score + reviews so crawlers see the unique content without JS.
@@ -368,6 +434,46 @@ def broker_card(b):
   <div class="lnks">{' '.join(lnks)}</div>
 </div>'''
 
+def state_glance_html(st, brokers, city_links=None):
+    """Data-driven, state-specific summary so every state page carries unique content."""
+    name = STATES[st]; n = len(brokers)
+    city_page = {c.lower(): f for c, _, f in (city_links or [])}
+    cities = collections.Counter(b['city'].strip() for b in brokers if b['city'] and b['city'] != '—')
+    firms = collections.Counter(b['firm'].strip() for b in brokers if b['firm'] and b['firm'] not in ('Independent', '—'))
+    specs = collections.Counter(s.strip() for b in brokers for s in b['specialty'].split('|') if s.strip() and s.strip() != '—')
+    indep = sum(1 for b in brokers if (b['firm'] or '') in ('', 'Independent', '—') or firms.get(b['firm'].strip(), 0) == 1)
+    claimed = sum(1 for b in brokers if b['claimed_by'])
+    def city_li(c, k):
+        f = city_page.get(c.lower())
+        return f'<li>{f'<a href="/{f}">{esc(c)}</a>' if f else esc(c)} — {k}</li>'
+    def firm_li(f, k):
+        br = brand_of(f)
+        return f'<li>{esc(f)} — {k}</li>'
+    top_c = ''.join(city_li(c, k) for c, k in cities.most_common(6))
+    top_f = ''.join(firm_li(f, k) for f, k in firms.most_common(5) if k > 1)
+    top_s = ', '.join(f'{esc(s)} ({k})' for s, k in specs.most_common(5))
+    lic_html, _ = license_blurb(st)
+    lic_short = ('Real estate license <strong>required</strong>' if st in RE_LICENSE_STATES else
+                 ('Registration with the Secretary of State required' if st == 'IL' else 'No business-broker license required'))
+    if st == 'NV': lic_short = 'Real estate license <strong>plus</strong> business-broker permit required'
+    stats = [(str(n), 'brokers listed'), (str(len(cities)), 'cities covered'), (str(len(firms)), 'firms'), (str(claimed), 'verified profiles')]
+    tiles = ''.join(f'<div class="panel" style="text-align:center;padding:14px"><div style="font:650 26px/1 Fraunces,Georgia,serif">{v}</div><div class="sub" style="margin-top:4px">{l}</div></div>' for v, l in stats)
+    lists = ''
+    if top_c: lists += f'<div><b>Where {name} brokers are based</b><ul style="margin-top:6px;padding-left:18px;line-height:1.8;font-size:14.5px">{top_c}</ul></div>'
+    if top_f: lists += f'<div><b>Firms with the most brokers listed</b><ul style="margin-top:6px;padding-left:18px;line-height:1.8;font-size:14.5px">{top_f}</ul></div>'
+    spec_p = (f'<p style="max-width:720px;font-size:14.5px;margin-top:14px"><b>Most common listed specialties in {name}:</b> {top_s}. '
+              f'If your business is in a niche, <a href="/industry-specific-business-broker.html">a broker who knows your industry</a> can be worth a higher multiple.</p>') if top_s else ''
+    indep_p = (f'<p style="max-width:720px;font-size:14.5px"><b>{indep} of {n}</b> {name} brokers listed here work independently or at a single-broker firm; '
+               f'the rest belong to multi-broker firms or national networks. Neither is better by default — <a href="/business-broker-vs-ma-advisor.html">fit and deal size matter more</a>.</p>') if n >= 3 else ''
+    return f'''
+  <h2 style="margin-top:30px">{name} business brokers at a glance</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px">{tiles}</div>
+  <div class="panel section" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px">{lists}</div>
+  {spec_p}
+  {indep_p}
+  <h2 style="margin-top:24px">Licensing: {lic_short.replace('<strong>','').replace('</strong>','')}</h2>
+  <p style="max-width:720px">{lic_html}</p>'''
+
 def gen_state_page(st, brokers, city_links=None):
     name = STATES[st]; n = len(brokers)
     fname = f'business-brokers-in-{state_slug(name)}.html'
@@ -408,7 +514,9 @@ def gen_state_page(st, brokers, city_links=None):
   <p style="max-width:720px">The Broker Index lists <strong>{n} M&amp;A business {plural} in {name}</strong>{city_txt}.{firm_txt} Every broker below has a profile page and is rated by clients on six parameters — separately by buyers and by sellers — using the <a href="/methodology.html">same published methodology</a>. Listings are free and cannot be bought; ratings come only from members.</p>
   <p style="max-width:720px;font-size:14px">Selling in {name}? <a href="/find-my-perfect-broker.html">Get matched to a broker</a> in two minutes, price realistically with the <a href="/business-valuation-calculator.html">free valuation calculator</a>, and read <a href="/how-business-brokers-get-paid.html">how broker fees work</a> before you sign. See also the <a href="/brokerage-rankings.html?state={st}">best-rated brokerages in {name}</a>.</p>
   {city_nav}
+{state_glance_html(st, brokers, city_links)}
 
+  <h2 style="margin-top:34px">All {n} business {plural} in {name}</h2>
   <div class="bgrid">
 {cards}
   </div>
@@ -600,6 +708,7 @@ def gen_sitemap(broker_files, state_files, city_files=(), firm_files=()):
             ('prospective-buyers.html', '0.8', 'monthly'),
             ('articles.html', '0.8', 'daily'),
             ('business-valuation-calculator.html', '0.8', None),
+            ('sde-calculator.html', '0.8', None),
             ('business-brokers-by-state.html', '0.8', 'weekly'),
             ('claim.html', '0.6', None),
             ('about.html', '0.6', None), ('methodology.html', '0.6', None),
@@ -630,18 +739,24 @@ def main():
         if b['state'] in STATES: by_state[b['state']].append(b)
 
     # cities with enough brokers get their own page
-    by_city = collections.defaultdict(list)
+    # group by normalized city ("Salt Lake City" / "salt lake city" → one page); display the most common spelling
+    by_city_n = collections.defaultdict(list)
     for b in brokers:
         city = b['city'].strip()
         if b['state'] in STATES and city and city != '—':
-            by_city[(b['state'], city)].append(b)
-    city_files, city_links_by_state = [], collections.defaultdict(list)
+            by_city_n[(b['state'], city_slug(city))].append(b)
+    by_city = {}
+    for (st, _), lst in by_city_n.items():
+        disp = collections.Counter(x['city'].strip() for x in lst).most_common(1)[0][0]
+        by_city[(st, disp)] = lst
+    city_files, city_links_by_state, city_page_of = [], collections.defaultdict(list), {}
     state_fname_of = {st: f'business-brokers-in-{state_slug(STATES[st])}.html' for st in by_state}
     for (st, city), lst in sorted(by_city.items(), key=lambda kv: (kv[0][0], kv[0][1])):
         if len(lst) < CITY_PAGE_MIN: continue
         fname, page = gen_city_page(st, city, lst, state_fname_of[st])
         open(os.path.join(OUT, fname), 'w').write(page)
         city_files.append(fname)
+        city_page_of[(st, city_slug(city))] = fname
         city_links_by_state[st].append((city, len(lst), fname))
 
     state_files = {}
@@ -665,10 +780,26 @@ def main():
         open(os.path.join(OUT, fname), 'w').write(page)
         firm_files.append(fname)
 
+    by_firm = collections.defaultdict(list)
+    for b in brokers:
+        if b['firm']: by_firm[b['firm'].strip().lower()].append(b)
     broker_files = []
     for b in brokers:
         n_state = len(by_state.get(b['state'], []))
-        open(os.path.join(OUT, broker_fname(b)), 'w').write(gen_broker_page(b, n_state))
+        cname = b['city'].strip()
+        ckey = (b['state'], city_slug(cname)) if cname and cname != '—' else None
+        firm_ok = b['firm'] and b['firm'] not in ('Independent', '—')
+        br = brand_of(b['firm'])
+        ctx = {
+            'firm_peers': sorted([p for p in by_firm.get(b['firm'].strip().lower(), []) if p['slug'] != b['slug']],
+                                 key=lambda p: (p['state'] != b['state'], p['city'] != b['city'], p['name'].lower())) if firm_ok else [],
+            'city_peers': sorted([p for p in by_city_n.get(ckey, []) if p['slug'] != b['slug']], key=lambda p: p['name'].lower()) if ckey else [],
+            'city_page': city_page_of.get(ckey),
+            'state_page': state_files.get(b['state']), 'state_name': STATES.get(b['state'], ''),
+            'brand_page': f'{br[0]}-reviews.html' if br and f'{br[0]}-reviews.html' in firm_files else None,
+            'brand_name': br[1] if br else '',
+        }
+        open(os.path.join(OUT, broker_fname(b)), 'w').write(gen_broker_page(b, n_state, ctx))
         broker_files.append(broker_fname(b))
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write(gen_sitemap(broker_files, state_files, city_files, firm_files))
     print(f'generated: {len(broker_files)} broker pages, {len(state_files)} state pages + index, '

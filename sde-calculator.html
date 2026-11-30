@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free SDE Calculator — Seller's Discretionary Earnings (and EBITDA) | The Broker Index</title>
+<meta name="description" content="Calculate Seller's Discretionary Earnings line by line from your P&L, see EBITDA after a market manager's salary, and what each is worth at typical 2026 multiples. Free, no email.">
+<link rel="canonical" href="https://ratemybusinessbroker.com/sde-calculator.html">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Broker Index">
+<meta property="og:title" content="Free SDE Calculator — Seller's Discretionary Earnings (and EBITDA)">
+<meta property="og:description" content="SDE line by line, EBITDA after a market salary, and the value range for each. Free, no email.">
+<meta property="og:url" content="https://ratemybusinessbroker.com/sde-calculator.html">
+<meta property="og:image" content="https://ratemybusinessbroker.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KTQ1BWRBJC"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-KTQ1BWRBJC');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/_shared.css">
+<style>
+.calc{background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:22px;margin:26px 0;box-shadow:0 1px 2px rgba(16,28,44,.06),0 10px 28px -14px rgba(16,28,44,.18)}
+.calc h5{font-size:11.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);margin:18px 0 6px}
+.calc h5:first-child{margin-top:0}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px dashed var(--line2)}
+.frow label{font-size:14px;color:var(--ink2);font-weight:600}
+.frow small{display:block;font-weight:400;color:var(--mut);font-size:12px;line-height:1.4}
+.frow input{width:150px;flex:none;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink);text-align:right}
+.frow input:focus{outline:2px solid var(--gold2);border-color:var(--gold2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.res{background:var(--navy);border-radius:14px;color:#f2ede2;padding:18px 20px}
+.res.alt{background:#1f3550}
+.res .lab{font-size:11.5px;letter-spacing:.7px;text-transform:uppercase;color:rgba(242,237,226,.7)}
+.res .big{font-family:Fraunces,Georgia,serif;font-weight:650;font-size:clamp(24px,4vw,32px);color:#dfa920;margin-top:4px}
+.res .val{font-size:15px;margin-top:10px;color:#fff;font-weight:600}
+.res .sub{font-size:12.5px;color:rgba(242,237,226,.75);margin-top:4px;line-height:1.5}
+.note{font-size:12.5px;color:var(--mut);margin-top:12px;line-height:1.55}
+article.wide p,article.wide li{max-width:720px}
+@media(max-width:640px){.frow{flex-wrap:wrap}.frow input{width:100%}.two{grid-template-columns:1fr}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"SDE Calculator","url":"https://ratemybusinessbroker.com/sde-calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"The Broker Index","url":"https://ratemybusinessbroker.com/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How do you calculate SDE?","acceptedAnswer":{"@type":"Answer","text":"Start with pre-tax net profit from your P&L or tax return. Add back one owner's salary, payroll taxes and benefits; interest; depreciation and amortization; and documented one-time or personal expenses run through the business. The total is Seller's Discretionary Earnings: what one full-time owner-operator takes home before debt service."}},
+{"@type":"Question","name":"Isn't SDE misleading because it ignores the owner's salary?","acceptedAnswer":{"@type":"Answer","text":"Only if you pair it with the wrong multiple. SDE multiples (typically about 2 to 3.5 times on Main Street deals) are much lower than EBITDA multiples precisely because the owner's pay has not been taken out yet: the buyer is buying a job plus a return. If the buyer will hire a manager instead of working the business, subtract a market salary to get EBITDA and use an EBITDA multiple. Applying an EBITDA-sized multiple to SDE is the mistake that overprices a business."}},
+{"@type":"Question","name":"What is the difference between SDE and EBITDA?","acceptedAnswer":{"@type":"Answer","text":"SDE adds back one owner's full compensation; EBITDA deducts a market-rate salary for whoever runs the business. SDE is the norm for owner-operated businesses, roughly under $1 million of earnings; EBITDA is the norm for larger companies with a management team."}},
+{"@type":"Question","name":"What is a good SDE multiple?","acceptedAnswer":{"@type":"Answer","text":"BizBuySell's Q3 2026 Insight Report put the average multiple for businesses under $1 million at 2.30 times cash flow, with a median sale price of $350,000. Smaller, owner-dependent businesses sell lower; larger ones with recurring revenue and a team sell higher."}}
+]}
+</script>
+</head>
+<body data-nav="tools">
+<div id="site-header"></div>
+
+<article class="wide">
+  <div class="crumb"><a href="/">Home</a> › <a href="/tools.html">Tools</a> › SDE calculator</div>
+  <h1>SDE calculator: Seller's Discretionary Earnings, line by line</h1>
+  <p class="byline">Free · no email · Updated November 2026</p>
+
+  <p>Seller's Discretionary Earnings (SDE) is the number almost every small business under about $1 million in earnings is priced on. Enter your figures from last year's P&amp;L or tax return. The calculator builds SDE from them, then does what most SDE calculators skip: it subtracts a <strong>market salary for a manager</strong> to show EBITDA, and prices both. The gap between the two answers is the most common reason a seller's number and a buyer's number don't match.</p>
+
+  <div class="calc" id="calc">
+    <h5>1 · Start with profit</h5>
+    <div class="frow"><label for="np">Pre-tax net profit<small>Bottom line of the P&amp;L / tax return (can be negative)</small></label><input id="np" inputmode="numeric" value="62,000"></div>
+    <h5>2 · Add back the owner</h5>
+    <div class="frow"><label for="os">Owner's salary or draws<small>One working owner only</small></label><input id="os" inputmode="numeric" value="70,000"></div>
+    <div class="frow"><label for="ob">Owner's payroll taxes, health insurance, retirement<small>Paid by the business for the owner</small></label><input id="ob" inputmode="numeric" value="12,000"></div>
+    <h5>3 · Add back non-cash and financing costs</h5>
+    <div class="frow"><label for="da">Depreciation &amp; amortization</label><input id="da" inputmode="numeric" value="9,000"></div>
+    <div class="frow"><label for="in">Interest expense<small>The buyer brings their own financing</small></label><input id="in" inputmode="numeric" value="4,000"></div>
+    <h5>4 · Add back one-time and personal expenses</h5>
+    <div class="frow"><label for="ab">Documented add-backs<small>Personal car, family phone plans, one-off legal bill, a move. Each needs a receipt; undocumented add-backs get thrown out in diligence.</small></label><input id="ab" inputmode="numeric" value="6,000"></div>
+    <h5>5 · If the buyer won't run it themselves</h5>
+    <div class="frow"><label for="ms">Market salary for a full-time manager<small>Fully loaded (salary + ~12% payroll burden). This is the number buyers subtract.</small></label><input id="ms" inputmode="numeric" value="75,000"></div>
+
+    <div class="two">
+      <div class="res">
+        <div class="lab">SDE — owner-operator view</div>
+        <div class="big" id="sde">$163,000</div>
+        <div class="val" id="sdeval">Value ≈ $330,000 – $460,000</div>
+        <div class="sub" id="sdenote">At 2.0×–2.8× SDE, the typical range at this size. A buyer who works the business pays this.</div>
+      </div>
+      <div class="res alt">
+        <div class="lab">EBITDA — hired-manager view</div>
+        <div class="big" id="ebitda">$88,000</div>
+        <div class="val" id="ebval">Value ≈ $260,000 – $350,000</div>
+        <div class="sub" id="ebnote">At 3.0×–4.0× EBITDA. A buyer who hires a manager pays this.</div>
+      </div>
+    </div>
+    <p class="note" id="gapnote"></p>
+    <p class="note">Multiple ranges are rules of thumb for Main Street businesses, anchored to BizBuySell's Q3 2026 average of 2.30× cash flow for businesses under $1M. Industry, growth, customer concentration and how much depends on you move the multiple more than anything here. This is an estimate, not an appraisal. For a full asking range with industry multiples and an SBA loan check, use the <a href="/business-valuation-calculator.html">business valuation calculator</a>.</p>
+  </div>
+
+  <h2>Isn't SDE a misleading number to price on?</h2>
+  <p>It's a fair objection: SDE counts the owner's paycheck as profit, and whoever buys the business still has to get paid. SDE isn't the problem, though. Pairing it with the wrong multiple is.</p>
+  <p>Main Street SDE multiples sit around 2–3.5× because the owner's pay hasn't been taken out yet. The buyer of a $160,000-SDE business who pays 2.5× ($400,000) is buying a job worth roughly $75,000 a year <em>plus</em> about $85,000 of return on their money. Take out a manager's salary and the same business shows $85,000 of EBITDA. At a typical small-company EBITDA multiple of 3–4×, that's $255,000–$340,000.</p>
+  <p>So the two methods converge for an owner-operator and diverge for an absentee buyer, and that gap is real money in negotiation. A seller who quotes a 4–5× "EBITDA-style" multiple on SDE is double-counting the salary. That's one of the most common reasons listings sit. See <a href="/what-is-sde.html">what SDE is, in plain English</a> and <a href="/what-is-a-reasonable-ebitda-multiple.html">what a reasonable EBITDA multiple is</a>.</p>
+
+  <h2>Which number applies to my business?</h2>
+  <ul>
+    <li><strong>Use SDE</strong> if the most likely buyer will work in the business full time. That's most businesses under about $1M of earnings, and almost every SBA-financed buyer.</li>
+    <li><strong>Use EBITDA</strong> if a manager already runs it, earnings are above roughly $1M, or your likely buyer is a private-equity firm or an absentee owner. More in <a href="/can-you-buy-a-business-and-not-run-it.html">buying a business you won't run</a>.</li>
+    <li><strong>Check both</strong> when you're in between. The SDE value is the ceiling an owner-operator might pay; the EBITDA value is the floor an investor will argue for.</li>
+  </ul>
+
+  <h2>Add-backs: what counts and what gets thrown out</h2>
+  <p>Legitimate add-backs are real costs that a new owner won't carry: the owner's personal vehicle, a one-time lawsuit, a family member on payroll who doesn't work there. Buyers and lenders accept them only with paper behind them. A $10,000 add-back you can't document doesn't just disappear; at a 2.3× multiple it takes about $23,000 off the price. Before listing, build the add-back schedule with your CPA (see <a href="/what-paperwork-do-you-need-to-sell-a-business.html">the paperwork you need to sell</a>).</p>
+
+  <h2>FAQ</h2>
+  <h3>How do you calculate SDE?</h3>
+  <p>Pre-tax net profit + one owner's salary, payroll taxes and benefits + interest + depreciation and amortization + documented one-time or personal expenses.</p>
+  <h3>What's the difference between SDE and EBITDA?</h3>
+  <p>SDE adds back the owner's full pay; EBITDA deducts a market salary for whoever runs the business. Same business, two lenses: SDE for owner-operators, EBITDA for managed companies.</p>
+  <h3>What is a good SDE multiple?</h3>
+  <p>BizBuySell's Q3 2026 average for businesses under $1M was 2.30×. Under $100K of SDE, expect lower; $500K+ with recurring revenue and a team, higher.</p>
+
+  <div class="cta">
+    <h4>Know your SDE? Pick the broker who'll defend it</h4>
+    <p>A broker's first job is pricing your business on numbers a lender will accept. See how sellers rated brokers in your area before you sign a listing agreement.</p>
+    <a href="/find-my-perfect-broker.html">Find my perfect broker →</a>
+  </div>
+</article>
+
+<div id="site-footer"></div>
+<div id="modals"></div><div class="toast" id="toast"></div>
+<script>
+(function(){
+  var ids=['np','os','ob','da','in','ab','ms'];
+  function num(id){var v=(document.getElementById(id).value||'').replace(/[^0-9.\-]/g,'');return parseFloat(v)||0;}
+  function money(x){return (x<0?'−$':'$')+Math.round(Math.abs(x)).toLocaleString('en-US');}
+  function r5(x){return Math.round(x/5000)*5000;}
+  function sdeMult(s){ if(s<100000) return [1.5,2.2]; if(s<250000) return [2.0,2.8]; if(s<500000) return [2.5,3.3]; return [3.0,4.0]; }
+  function ebMult(e){ if(e<250000) return [3.0,4.0]; if(e<1000000) return [3.5,4.5]; return [4.0,5.5]; }
+  function calc(){
+    var sde=num('np')+num('os')+num('ob')+num('da')+num('in')+num('ab');
+    var eb=sde-num('ms');
+    var sm=sdeMult(sde), em=ebMult(Math.max(eb,0));
+    document.getElementById('sde').textContent=money(sde);
+    document.getElementById('ebitda').textContent=money(eb);
+    if(sde>0){
+      document.getElementById('sdeval').textContent='Value ≈ '+money(r5(sde*sm[0]))+' – '+money(r5(sde*sm[1]));
+      document.getElementById('sdenote').textContent='At '+sm[0].toFixed(1)+'×–'+sm[1].toFixed(1)+'× SDE, the typical range at this size. A buyer who works the business pays this.';
+    } else { document.getElementById('sdeval').textContent='No positive SDE: priced on assets, not earnings'; document.getElementById('sdenote').innerHTML='See <a style="color:#dfa920" href="/can-you-sell-a-business-that-is-losing-money.html">selling a business that loses money</a>.'; }
+    if(eb>0){
+      document.getElementById('ebval').textContent='Value ≈ '+money(r5(eb*em[0]))+' – '+money(r5(eb*em[1]));
+      document.getElementById('ebnote').textContent='At '+em[0].toFixed(1)+'×–'+em[1].toFixed(1)+'× EBITDA. A buyer who hires a manager pays this.';
+    } else { document.getElementById('ebval').textContent='Doesn’t cover a manager’s salary'; document.getElementById('ebnote').textContent='An absentee buyer has nothing left after paying someone to run it, so the realistic buyer is an owner-operator.'; }
+    var g=document.getElementById('gapnote');
+    if(sde>0&&eb>0){var mid1=sde*(sm[0]+sm[1])/2, mid2=eb*(em[0]+em[1])/2, d=mid1-mid2;
+      g.textContent = d>0 ? 'Gap at the midpoints: '+money(d)+'. That is roughly what an owner-operator will pay over an absentee investor, because they are also buying a job.' : 'At these numbers the hired-manager view prices as high as the owner-operator view, which usually means the business already runs without you. That is worth stressing in your listing.';
+    } else g.textContent='';
+  }
+  ids.forEach(function(id){var el=document.getElementById(id);el.addEventListener('input',calc);el.addEventListener('blur',function(){var v=num(id);el.value=v?Math.round(v).toLocaleString('en-US'):'0';});});
+  calc();
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/_shell.js"></script>
+<script src="/_app.js"></script>
+</body>
+</html>
