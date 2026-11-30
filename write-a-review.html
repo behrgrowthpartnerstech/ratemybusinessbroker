@@ -20,7 +20,7 @@
 <main class="wrap app" style="max-width:760px">
   <div class="pagehead">
     <h1 id="title">Write a review</h1>
-    <p class="lead">Six steps, all required. Your name is never shown to the broker — your username, your role (buyer or seller) and the deal context are.</p>
+    <p class="lead">Six steps. Rate at least four of the six parameters and skip any you can’t judge. Your name is never shown to the broker — your username, your role (buyer or seller) and the deal context are.</p>
   </div>
 
   <form id="form" class="section" onsubmit="event.preventDefault();submitReview()" novalidate>
@@ -53,7 +53,7 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select class="fi" id="industry" aria-label="Industry"><option value="">Industry…</option></select><select class="fi" id="size" aria-label="Deal size"><option value="">Deal size…</option></select></div></div>
     </div>
 
-    <label class="fl"><span class="stepnum">5</span>Rate the six parameters</label>
+    <label class="fl"><span class="stepnum">5</span>Rate the parameters <span class="hint" style="display:inline;font-weight:400">at least four; skip any you can’t judge</span></label>
     <div class="panel" id="stars" style="padding:4px 18px"></div>
 
     <label class="fl" for="text"><span class="stepnum">6</span>Your experience</label>
@@ -124,7 +124,7 @@ async function submitReview(){
   if (!R.side) problems.push('buyer or seller');
   if (!$('#stage').value) problems.push('deal stage');
   if (!$('#industry').value || !$('#size').value) problems.push('deal context');
-  if (Object.keys(R.ratings).length < 6) problems.push('all six parameter ratings');
+  if (Object.keys(R.ratings).length < 4) problems.push('at least four of the six parameter ratings');
   if (text.length < 40) problems.push('at least 40 characters about your experience');
   if (problems.length){ m.className='msg err'; m.textContent='Still needed: '+problems.join(', ')+'.'; return; }
   const lf = localFlags(text);
