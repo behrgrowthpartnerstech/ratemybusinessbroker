@@ -55,7 +55,8 @@ function detailsPanel(){
       <div><label class="fl" for="d-web">Website</label><input class="fi" id="d-web" maxlength="200" placeholder="https://" value="${esc(B.website||'')}"></div>
       <div><label class="fl" for="d-li">LinkedIn</label><input class="fi" id="d-li" maxlength="200" placeholder="https://linkedin.com/in/…" value="${esc(B.linkedin||'')}"></div>
       <div><label class="fl" for="d-phone">Phone</label><input class="fi" id="d-phone" maxlength="30" value="${esc(B.phone||'')}"></div>
-      <div><label class="fl" for="d-photo">Profile photo</label><div style="display:flex;gap:10px;align-items:center">${B.photo?`<img src="${esc(B.photo)}" alt="" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid var(--line2)">`:''}<input class="fi" id="d-photo" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="hint">JPG, PNG or WebP, up to 5 MB. Square headshots look best.</div></div>
+      <div><label class="fl" for="d-photo">Profile photo</label><div style="display:flex;gap:10px;align-items:center">${B.photo?`<img src="${esc(B.photo)}" alt="" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid var(--line2)">`:''}<input class="fi" id="d-photo" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="hint">JPG, PNG or WebP, up to 5 MB. Square headshots look best. Leave empty to keep your current photo.</div></div>
+      <div><label class="fl" for="d-logo">Firm logo</label><div style="display:flex;gap:10px;align-items:center">${B.logo?`<img src="${esc(B.logo)}" alt="" style="height:44px;max-width:120px;object-fit:contain;border:1px solid var(--line2);border-radius:6px;background:#fff">`:''}<input class="fi" id="d-logo" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="hint">PNG with a transparent background works best, up to 2 MB. Leave empty to keep the current logo.</div></div>
     </div>
     <label class="fl" for="d-spec">Specialties <span class="hint" style="display:inline">(separate with |, e.g. Manufacturing | Healthcare | $2M–$10M deals)</span></label><input class="fi" id="d-spec" maxlength="200" value="${esc(specs)}">
     <label class="fl" for="d-bio">About you</label><textarea class="fi" id="d-bio" maxlength="1200" style="min-height:110px" placeholder="Who you work with, what you specialise in, how long you've been brokering. Plain facts read better than sales copy here.">${esc(B.bio||'')}</textarea>
@@ -65,7 +66,9 @@ function detailsPanel(){
 async function saveDetails(){
   const m=$('#d-msg'); const row={ name:$('#d-name').value.trim(), firm:$('#d-firm').value.trim()||'Independent', city:$('#d-city').value.trim()||'—', state:$('#d-state').value, website:$('#d-web').value.trim(), linkedin:$('#d-li').value.trim(), phone:$('#d-phone').value.trim(), specialty:$('#d-spec').value.trim()||'general SMB', bio:$('#d-bio').value.trim() };
   const f=$('#d-photo').files[0];
-  if (f){ try { m.className='msg warn'; m.textContent='Uploading photo…'; row.photo = await upload(B.id+'/profile/photo.'+(f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg'), f, IMG, 5); } catch(e){ m.className='msg err'; m.textContent='Photo: '+e.message; return; } }
+  if (f){ try { m.className='msg warn'; m.textContent='Uploading photo…'; row.photo = (await upload(B.id+'/profile/photo.'+(f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg'), f, IMG, 5)) + '?v=' + Date.now(); } catch(e){ m.className='msg err'; m.textContent='Photo: '+e.message; return; } }
+  const lg=$('#d-logo').files[0];
+  if (lg){ try { m.className='msg warn'; m.textContent='Uploading logo…'; row.logo = (await upload(B.id+'/profile/logo.'+(lg.type==='image/png'?'png':lg.type==='image/webp'?'webp':'jpg'), lg, IMG, 2)) + '?v=' + Date.now(); } catch(e){ m.className='msg err'; m.textContent='Logo: '+e.message; return; } }
   const r=await sb.from('brokers').update(row).eq('id',B.id);
   if(r.error){ m.className='msg err'; m.textContent=r.error.message; return; }
   Object.assign(B,row); m.className='msg ok'; m.textContent='Saved.'; TBI.toast('Details saved'); paint();

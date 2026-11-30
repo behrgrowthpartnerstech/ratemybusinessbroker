@@ -295,7 +295,7 @@ def gen_broker_page(b, n_state, ctx=None):
     static_live, agg_ld = static_reviews_block(b, revs, first, review_url)
     claim_html = '' if b['claimed_by'] else (
         '<div class="claimbox"><h3>Are you ' + esc(name) + '?</h3>'
-        '<p><a href="/claim.html?broker=' + b['slug'] + '"><b>Claim this profile</b></a> — free — to confirm your details, show a Verified mark, '
+        '<p><a href="/claim.html?broker=' + b['slug'] + '"><b>Claim this profile</b></a> — free — to confirm your details, upload your own headshot and logo, show a Verified mark, '
         'and get a monthly report of how clients rate you. Claiming never changes reviews or scores. Then share this page with past clients '
         '— all of them, not just the happy ones.</p></div>')
 
