@@ -151,7 +151,7 @@ def load_brokers():
     if '--from-supabase' in sys.argv:
         try:
             rv = None
-            for cols in ('broker_id,author_id,overall,ratings,side,stage,industry,deal_size,text,created_at', 'broker_id,author_id,ratings,side,stage,industry,deal_size,text,created_at', 'broker_id,author_id,ratings,side,stage,text,created_at', 'broker_id,author_id,ratings,stage,text,created_at'):
+            for cols in ('broker_id,author_id,ratings,side,stage,industry,deal_size,text,created_at', 'broker_id,author_id,ratings,side,stage,text,created_at', 'broker_id,author_id,ratings,stage,text,created_at'):
                 try:
                     rq = urllib.request.Request(SUPABASE_URL + '/rest/v1/reviews?select=' + cols + '&status=eq.published&limit=10000',
                                                 headers={'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY})
@@ -392,8 +392,6 @@ def static_reviews_block(b, revs, first, review_url):
     """Static HTML for the score + reviews so crawlers see the unique content without JS.
     Plain (unweighted) averages here; _app.js swaps in the weighted score on load."""
     def overall(r):
-        o = r.get('overall')
-        if o is not None and 1 <= float(o) <= 5: return float(o) * 2
         v = [float(x) for x in (r.get('ratings') or {}).values() if 1 <= float(x) <= 5]
         return (sum(v) / len(v)) * 2 if v else None
     ov = [x for x in (overall(r) for r in revs) if x is not None]
@@ -630,8 +628,6 @@ def gen_firm_page(slug, brand, brokers, national=True):
     # plain average across all published reviews of this brand's listed brokers
     revs = [r for b in brokers for r in REVIEWS_BY.get(b['id'], [])]
     def overall(r):
-        o = r.get('overall')
-        if o is not None and 1 <= float(o) <= 5: return float(o) * 2
         v = [float(x) for x in (r.get('ratings') or {}).values() if 1 <= float(x) <= 5]
         return (sum(v) / len(v)) * 2 if v else None
     ov = [x for x in (overall(r) for r in revs) if x is not None]
@@ -695,8 +691,6 @@ def gen_firm_page(slug, brand, brokers, national=True):
 def gen_firm_index(firm_rows):
     fname = 'business-brokerage-firms.html'
     def overall(r):
-        o = r.get('overall')
-        if o is not None and 1 <= float(o) <= 5: return float(o) * 2
         v = [float(x) for x in (r.get('ratings') or {}).values() if 1 <= float(x) <= 5]
         return (sum(v) / len(v)) * 2 if v else None
     rows = []

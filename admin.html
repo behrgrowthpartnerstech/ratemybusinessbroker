@@ -42,7 +42,7 @@ async function load(){
     const rows=r.data||[];
     $('#out').innerHTML = rows.length? rows.map(v=>{ const req=v.listing_requests; return `<div class="rev"><div class="rtop"><span class="who">${req?'NEW BROKER: '+esc(req.name)+' · '+esc(req.firm||'')+' · '+esc(req.location||''):esc(bname(v.broker_id))}</span><span class="sidetag ${v.side==='seller'?'sell':'buy'}">${v.side}</span><span class="hint">by ${esc(who(v.author_id))}</span><time>${new Date(v.created_at).toLocaleDateString()}</time></div>
       ${v.mod_note?`<div class="notice" style="margin:8px 0"><span><b>Held:</b> ${esc(v.mod_note)}</span></div>`:''}
-      <div class="rtxt">${esc(v.text)}</div><div class="rctx">${esc([v.stage,v.industry,v.deal_size].join(' · '))} · overall ${esc(String(v.overall||"—"))} · ratings ${esc(JSON.stringify(v.ratings))}</div>
+      <div class="rtxt">${esc(v.text)}</div><div class="rctx">${esc([v.stage,v.industry,v.deal_size].join(' · '))} · ratings ${esc(JSON.stringify(v.ratings))}</div>
       <div class="ract" style="gap:8px;flex-wrap:wrap">
         ${req && !req.broker_id ? `<button class="btn navy sm" onclick="approveReq('${req.id}')">Create broker &amp; publish</button><button class="btn line sm" onclick="linkExisting('${v.id}')">Link to existing broker…</button>` : `<button class="btn navy sm" onclick="publish('${v.id}')">Publish</button>`}
         <button class="btn danger sm" onclick="reject('${v.id}')">Reject</button></div></div>`; }).join('') : '<p class="hint">Nothing pending.</p>';

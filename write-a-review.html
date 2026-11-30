@@ -20,7 +20,7 @@
 <main class="wrap app" style="max-width:760px">
   <div class="pagehead">
     <h1 id="title">Write a review</h1>
-    <p class="lead">Six quick steps. The detailed ratings are optional. Your name is never shown to the broker — your username, your role (buyer or seller) and the deal context are.</p>
+    <p class="lead">Six steps. Rate at least four of the six parameters and skip any you can’t judge. Your name is never shown to the broker — your username, your role (buyer or seller) and the deal context are.</p>
   </div>
 
   <form id="form" class="section" onsubmit="event.preventDefault();submitReview()" novalidate>
@@ -53,10 +53,7 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select class="fi" id="industry" aria-label="Industry"><option value="">Industry…</option></select><select class="fi" id="size" aria-label="Deal size"><option value="">Deal size…</option></select></div></div>
     </div>
 
-    <label class="fl"><span class="stepnum">5</span>Overall rating</label>
-    <div class="panel" id="overall" style="padding:4px 18px"></div>
-
-    <label class="fl">Rate the details <span class="hint" style="display:inline;font-weight:400">optional, takes 20 seconds</span></label>
+    <label class="fl"><span class="stepnum">5</span>Rate the parameters <span class="hint" style="display:inline;font-weight:400">at least four; skip any you can’t judge</span></label>
     <div class="panel" id="stars" style="padding:4px 18px"></div>
 
     <label class="fl" for="text"><span class="stepnum">6</span>Your experience</label>
@@ -79,12 +76,9 @@
 <script src="/_app.js"></script>
 <script>
 const $ = TBI.$, esc = TBI.esc;
-const R = { q:'', brokerId:null, adding:false, side:'', overall:null, ratings:{}, editId:null };
+const R = { q:'', brokerId:null, adding:false, side:'', ratings:{}, editId:null };
 
 function setSide(s){ R.side=s; document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b.dataset.v===s)); renderStars(); }
-function renderOverall(){
-  $('#overall').innerHTML = `<div class="starrow"><div><div class="lab" style="font-size:15.5px">Your overall experience with this broker</div><div class="sub">Required</div></div><div class="starpick" data-k="overall">${[1,2,3,4,5].map(i=>`<button type="button" aria-label="${i} of 5" class="${(R.overall||0)>=i?'on':''}" onclick="R.overall=${i};renderOverall()"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.7.8-4.9 4.6 1.3 6.6L12 17.3l-6 3.3 1.3-6.6L2.4 9.4l6.7-.8z"/></svg></button>`).join('')}</div></div>`;
-}
 function renderStars(){
   $('#stars').innerHTML = TBI.PARAMS.map(([k,l,sub])=>{
     const lab = k==='transparency' ? (R.side==='buyer'?'Transparency':'Transparency') : l;
@@ -130,7 +124,7 @@ async function submitReview(){
   if (!R.side) problems.push('buyer or seller');
   if (!$('#stage').value) problems.push('deal stage');
   if (!$('#industry').value || !$('#size').value) problems.push('deal context');
-  if (!R.overall) problems.push('an overall rating');
+  if (Object.keys(R.ratings).length < 4) problems.push('at least four of the six parameter ratings');
   if (text.length < 40) problems.push('at least 40 characters about your experience');
   if (problems.length){ m.className='msg err'; m.textContent='Still needed: '+problems.join(', ')+'.'; return; }
   const lf = localFlags(text);
@@ -151,7 +145,7 @@ async function submitReview(){
     if (rq.error){ btn.disabled=false; btn.textContent='Submit review'; m.className='msg err'; m.textContent=rq.error.message; return; }
     request_id = rq.data.id; status = 'pending';
   }
-  const row = { broker_id:R.brokerId, request_id, author_id:TBI.user.id, overall:R.overall, ratings:R.ratings, side:R.side, stage:$('#stage').value, industry:$('#industry').value, deal_size:$('#size').value, text, status, mod_note };
+  const row = { broker_id:R.brokerId, request_id, author_id:TBI.user.id, ratings:R.ratings, side:R.side, stage:$('#stage').value, industry:$('#industry').value, deal_size:$('#size').value, text, status, mod_note };
   const r = R.editId ? await TBI.sb.from('reviews').update(row).eq('id',R.editId) : await TBI.sb.from('reviews').insert(row);
   btn.disabled=false; btn.textContent='Submit review';
   if (r.error){ m.className='msg err'; m.textContent = /unique|duplicate/i.test(r.error.message) ? 'You’ve already reviewed this broker — edit that review from your account page instead.' : r.error.message; return; }
@@ -159,14 +153,14 @@ async function submitReview(){
   const b = R.brokerId && TBI.brokers.find(x=>x.id===R.brokerId);
   m.className='msg ok';
   m.innerHTML = status==='published' ? `Published. Thank you for adding to the record. <a href="/broker-${esc(b.slug)}.html">See it on ${esc(b.name)}’s page →</a>` : (R.brokerId ? 'Received. This one is being checked by a person and will publish shortly — you’ll see it in your account.' : 'Received. We’ll add the broker, publish your review, and notify you in your account.');
-  $('#form').reset(); R.ratings={}; R.overall=null; renderOverall(); R.side=''; R.brokerId=null; R.adding=false; renderStars(); setSide(''); $('#addbox').hidden=true; $('#picked').innerHTML='';
+  $('#form').reset(); R.ratings={}; R.side=''; R.brokerId=null; R.adding=false; renderStars(); setSide(''); $('#addbox').hidden=true; $('#picked').innerHTML='';
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
 async function loadEdit(id){
   const r = await TBI.sb.from('reviews').select('*').eq('id',id).single();
   if (r.error || !r.data || r.data.author_id!==TBI.user.id) return;
-  const v = r.data; R.editId = id; R.ratings = v.ratings||{}; R.overall = v.overall||null; renderOverall(); setSide(v.side||'');
+  const v = r.data; R.editId = id; R.ratings = v.ratings||{}; setSide(v.side||'');
   if (v.broker_id) pickBroker(v.broker_id);
   $('#stage').value=v.stage; $('#industry').value=v.industry; $('#size').value=v.deal_size; $('#text').value=v.text; $('#cnt').textContent=v.text.length;
   $('#title').textContent='Edit your review'; $('#submit').textContent='Update review';
@@ -177,7 +171,7 @@ async function loadEdit(id){
   $('#industry').innerHTML += TBI.INDUSTRIES.map(s=>`<option>${s}</option>`).join('');
   $('#size').innerHTML += TBI.DEAL_SIZES.map(s=>`<option>${s}</option>`).join('');
   $('#text').addEventListener('input', e=>$('#cnt').textContent=e.target.value.length);
-  renderOverall(); renderStars();
+  renderStars();
   await TBI.ready; await TBI.load();
   const slug = TBI.qs('broker'); if (slug){ const b = TBI.brokers.find(x=>x.slug===slug); if (b) pickBroker(b.id); }
   const edit = TBI.qs('edit'); if (edit && TBI.user) loadEdit(edit);
