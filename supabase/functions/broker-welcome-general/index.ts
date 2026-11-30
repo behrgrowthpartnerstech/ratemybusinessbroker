@@ -23,12 +23,23 @@ function firstName(name: string) {
   if (nick) return nick[1];
   return (name || "").trim().split(/\s+/)[0] || "there";
 }
+function plainName(name: string) {
+  return (name || "").replace(/\s*[‘'"“][A-Za-z.\-]+[’'"”]\s*/, " ").replace(/\s+/g, " ").trim();
+}
 function initials(name: string) {
   const f = firstName(name), l = lastName(name);
   return ((f[0] || "") + (l[0] || "")).toUpperCase() || "B";
 }
 
-function profileCard(b: any, pill: string, stats: string) {
+function avatar(b: any) {
+  const photo = String(b.photo || "");
+  if (/^https:\/\//.test(photo)) {
+    // alt text shows the initials if the email app blocks images
+    return `<img src="${esc(photo)}" width="64" height="64" alt="${esc(initials(b.name))}" style="display:block;width:64px;height:64px;border-radius:32px;object-fit:cover;background:${NAVY};color:${GOLD};font-family:Georgia,serif;font-size:21px;font-weight:bold;text-align:center;line-height:64px;border:0;">`;
+  }
+  return `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${NAVY};border-radius:32px;width:64px;height:64px;text-align:center;font-size:22px;font-weight:bold;color:${GOLD};">${esc(initials(b.name))}</td></tr></table>`;
+}
+function profileCard(b: any, pill: string, stats: string, showLink = true) {
   const loc = [b.city, b.state].filter((x: string) => x && x !== "—").map(esc).join(", ");
   const chips = String(b.specialty || "").split("|").map((s: string) => s.trim()).filter((s: string) => s && s !== "—").slice(0, 6)
     .map((s: string) => `<span style="background:${CREAM};color:${NAVY};border-radius:20px;padding:4px 10px;margin-right:4px;white-space:nowrap;">${esc(s)}</span>`).join(" ");
@@ -37,7 +48,7 @@ function profileCard(b: any, pill: string, stats: string) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid #e4dccb;border-radius:12px;">
       <tr><td style="padding:20px 22px 16px;">
         <table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr>
-          <td width="58" valign="top"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${NAVY};border-radius:29px;width:58px;height:58px;text-align:center;font-size:21px;font-weight:bold;color:${GOLD};">${esc(initials(b.name))}</td></tr></table></td>
+          <td width="64" valign="top">${avatar(b)}</td>
           <td valign="top" style="padding-left:16px;">
             <div style="font-size:19px;font-weight:bold;color:${NAVY};line-height:1.3;">${esc(b.name)}</div>
             ${b.firm ? `<div style="${SANS}font-size:14px;color:#3d4a5c;margin-top:3px;">${esc(b.firm)}</div>` : ""}
@@ -53,21 +64,22 @@ function profileCard(b: any, pill: string, stats: string) {
       </td></tr>
     </table>
   </td></tr>
-  <tr><td style="padding:6px 32px 0;${SANS}font-size:13px;">
-    <a href="${SITE}/broker-${esc(b.slug)}.html" style="color:${NAVY};">View your public page &rarr;</a>
-  </td></tr>`;
+  ${showLink ? `<tr><td style="padding:6px 32px 0;${SANS}font-size:13px;">
+    <a href="${SITE}/broker-${esc(b.slug)}.html" style="color:${NAVY};">See your page &rarr;</a>
+  </td></tr>` : ""}`;
 }
 
 const PILL_UNCLAIMED = `<span style="background:#fbf1d6;color:#8a6510;border-radius:20px;padding:3px 10px;font-weight:bold;font-size:12px;">Not yet claimed</span>`;
 const PILL_REVIEW = `<span style="background:#fbf1d6;color:#8a6510;border-radius:20px;padding:3px 10px;font-weight:bold;font-size:12px;">Claim under review</span>`;
 const PILL_VERIFIED = `<span style="background:#e3f1e6;color:#1f6b35;border-radius:20px;padding:3px 10px;font-weight:bold;font-size:12px;">&#10003; Verified</span>`;
 
+const STATE_NAMES: Record<string, string> = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"Washington, D.C.",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
 function statsLine(reviews: number, stateCount: number, state: string) {
   const r = reviews > 0 ? `${reviews} published review${reviews === 1 ? "" : "s"}` : "No reviews yet";
-  return stateCount > 0 && state ? `${r} &middot; 1 of ${stateCount} brokers in ${esc(state)}` : r;
+  return stateCount > 0 && state ? `${r} &middot; 1 of ${stateCount} ${esc(STATE_NAMES[state] || state)} brokers` : r;
 }
 
-function emailShell(o: { headline: string; intro: string; card: string; ctaUrl: string; ctaText: string; steps?: string[]; stepsTitle?: string; box: string; }) {
+function emailShell(o: { headline: string; intro: string; card: string; ctaUrl: string; ctaText: string; steps?: string[]; stepsTitle?: string; box: string; signoff?: string; }) {
   const steps = (o.steps || []).map((s, i) =>
     `<tr><td width="26" valign="top" style="color:${GOLD};font-weight:bold;">${i + 1}</td><td style="padding-bottom:8px;">${s}</td></tr>`).join("");
   return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:${CREAM};">
@@ -93,10 +105,10 @@ function emailShell(o: { headline: string; intro: string; card: string; ctaUrl: 
   </td></tr>` : ""}
   <tr><td style="padding:12px 32px 30px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${CREAM};border-radius:10px;"><tr><td style="padding:16px 18px;${SANS}font-size:13.5px;line-height:1.6;color:#3d4a5c;">${o.box}</td></tr></table>
-    <p style="margin:18px 0 0;font-size:13px;line-height:1.6;${SANS}color:#7a7260;">Questions? Just reply to this email and we&rsquo;ll sort it out personally.</p>
+    <p style="margin:18px 0 0;font-size:13px;line-height:1.6;${SANS}color:#7a7260;">${o.signoff || "Questions? Just reply to this email."}</p>
   </td></tr>
   <tr><td style="background:${NAVY};padding:16px 32px;color:#8fa0b5;${SANS}font-size:12px;">
-    The Broker Index &middot; <a href="${SITE}" style="color:${GOLD};text-decoration:none;">ratemybusinessbroker.com</a> &mdash; independent ratings of M&amp;A business brokers
+    The Broker Index &middot; <a href="${SITE}" style="color:${GOLD};text-decoration:none;">ratemybusinessbroker.com</a> &middot; Independent ratings of M&amp;A business brokers
   </td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -172,22 +184,22 @@ Deno.serve(async (req) => {
 
     const hello = `Welcome to The Broker Index`;
     const freeNote = free
-      ? para(`You signed up with <strong>${esc(email)}</strong>. If you have an email at your firm&rsquo;s own domain, sign in with that one when you claim &mdash; you&rsquo;ll be verified instantly instead of waiting for a review.`)
+      ? para(`One tip: you signed up with <strong>${esc(email)}</strong>. If you claim using your work email instead, we can verify you right away.`)
       : "";
 
     const html = emailShell({
       headline: hello,
-      intro: para("Thanks for joining as a business broker. Sellers and buyers rate brokers here on six parameters &mdash; and your listing may already be waiting for you. Claim it to take ownership of your page.")
+      intro: para("Thanks for joining. There&rsquo;s a good chance you already have a page here.")
            + freeNote,
       card: "",
-      ctaUrl: `${SITE}/claim.html`, ctaText: "Find and claim your listing",
+      ctaUrl: `${SITE}/claim.html`, ctaText: "Find your page",
       stepsTitle: "How it works",
-      steps: ["Click <strong>Find and claim your listing</strong> and search for your name or firm.",
-              "Claim it while signed in with your <strong>firm email</strong> (for example you@yourfirm.com) and you&rsquo;re verified instantly. Other emails are reviewed by a person within two business days.",
-              "Not listed yet? Just reply to this email with your name, firm and city &mdash; listing is always free."],
-      box: `<strong style="color:${NAVY};">Once verified you can</strong> correct your details, add a bio and listings, show the &#10003; Verified mark, and get a monthly report of how clients rate you. Claiming never changes reviews or scores &mdash; that&rsquo;s what makes the mark worth having.`,
+      steps: ["Search for your name or firm.",
+              "Claim it while signed in with your <strong>work email</strong> and you&rsquo;ll be verified right away. Other emails are checked by hand within two business days.",
+              "Not listed? Reply with your name, firm and city and we&rsquo;ll add you for free."],
+      box: `After you&rsquo;re verified, you can fix your details, add a bio and post listings. Your page also gets a Verified badge, and we&rsquo;ll send you a monthly summary of your ratings. Reviews always stay exactly as clients wrote them.`,
     });
-    return new Response(await sendEmail(email, "Welcome to The Broker Index — claim your listing", html));
+    return new Response(await sendEmail(email, "Welcome to The Broker Index", html));
   } catch (e) {
     return new Response(`error: ${e}`, { status: 200 });
   }
