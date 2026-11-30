@@ -108,7 +108,7 @@ function emailShell(o: { headline: string; intro: string; card: string; ctaUrl: 
     <p style="margin:18px 0 0;font-size:13px;line-height:1.6;${SANS}color:#7a7260;">${o.signoff || "Questions? Just reply to this email."}</p>
   </td></tr>
   <tr><td style="background:${NAVY};padding:16px 32px;color:#8fa0b5;${SANS}font-size:12px;">
-    The Broker Index &middot; <a href="${SITE}" style="color:${GOLD};text-decoration:none;">ratemybusinessbroker.com</a> &middot; Independent ratings of M&amp;A business brokers
+    The Broker Index &middot; <a href="${SITE}" style="color:${GOLD};text-decoration:none;">ratemybusinessbroker.com</a> &middot; Independent ratings of M&amp;A business brokers<!--UNSUB-->
   </td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -125,16 +125,42 @@ async function countOf(url: string, hdr: Record<string, string>) {
   } catch (_) { return 0; }
 }
 
-async function sendEmail(to: string, subject: string, html: string) {
+// opts.optional = welcome / notification emails (not about something the
+// recipient just did). Those honor the unsubscribe list and carry an
+// unsubscribe link + one-click List-Unsubscribe headers.
+async function sendEmail(to: string, subject: string, html: string, opts: { optional?: boolean } = {}) {
   const key = Deno.env.get("RESEND_API_KEY");
   if (!key) return "RESEND_API_KEY not set; email skipped";
   const from = Deno.env.get("FROM_EMAIL") || "The Broker Index <hello@ratemybusinessbroker.com>";
   const notify = Deno.env.get("NOTIFY_EMAIL");
+  let headers: Record<string, string> | undefined;
+  if (opts.optional) {
+    const supaUrl = Deno.env.get("SUPABASE_URL")!;
+    const sk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const pr = await fetch(`${supaUrl}/rest/v1/email_prefs?on_conflict=email&select=token,unsubscribed_at`, {
+      method: "POST",
+      headers: { apikey: sk, Authorization: `Bearer ${sk}`, "Content-Type": "application/json",
+                 Prefer: "resolution=merge-duplicates,return=representation" },
+      body: JSON.stringify({ email: to.toLowerCase() }),
+    });
+    if (!pr.ok) return `email_prefs error: ${await pr.text()}`;
+    const pref = (await pr.json())?.[0];
+    if (!pref?.token) return "email_prefs: no token; email skipped";
+    if (pref.unsubscribed_at) return "skipped: recipient unsubscribed";
+    const pageUrl = `${SITE}/unsubscribe.html?t=${pref.token}`;
+    html = html.replace("<!--UNSUB-->",
+      `<br><br>Don&rsquo;t want these emails? <a href="${pageUrl}" style="color:#8fa0b5;">Unsubscribe</a>`);
+    headers = {
+      "List-Unsubscribe": `<${supaUrl}/functions/v1/unsubscribe?t=${pref.token}>, <mailto:hello@ratemybusinessbroker.com?subject=unsubscribe>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    };
+  }
+  html = html.replace("<!--UNSUB-->", "");
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from, to: [to], ...(notify && notify !== to ? { bcc: [notify] } : {}),
-      reply_to: "hello@ratemybusinessbroker.com", subject, html }),
+      reply_to: "hello@ratemybusinessbroker.com", subject, html, ...(headers ? { headers } : {}) }),
   });
   return r.ok ? "sent" : `resend error: ${await r.text()}`;
 }
@@ -189,7 +215,7 @@ Deno.serve(async (req) => {
               "Submit your claim. Your work email matches your firm&rsquo;s website, so you&rsquo;ll be verified right away."],
       box: `After you&rsquo;re verified, you can fix your details, add a bio and post listings. Your page also gets a Verified badge, and we&rsquo;ll send you a monthly summary of your ratings. Reviews always stay exactly as clients wrote them.`,
     });
-    const res = await sendEmail(email, `Your Broker Index profile is ready to claim, ${firstName(b.name)}`, html);
+    const res = await sendEmail(email, `Your Broker Index profile is ready to claim, ${firstName(b.name)}`, html, { optional: true });
     return new Response(`${res} (${b.slug})`);
   } catch (e) {
     return new Response(`error: ${e}`, { status: 200 });

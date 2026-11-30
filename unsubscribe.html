@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unsubscribe | The Broker Index</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  body{margin:0;background:#f2ede2;font-family:Arial,Helvetica,sans-serif;color:#14293f;}
+  .bar{background:#14293f;padding:18px 24px;}
+  .bar a{color:#f2ede2;font-family:Georgia,serif;font-weight:bold;font-size:18px;text-decoration:none;}
+  .bar span{display:inline-block;background:#dfa920;color:#14293f;border-radius:7px;width:30px;height:30px;line-height:30px;text-align:center;margin-right:10px;}
+  .card{max-width:480px;margin:48px auto;background:#faf8f4;border-radius:14px;padding:32px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  h1{font-family:Georgia,serif;font-size:24px;margin:0 0 12px;}
+  p{color:#3d4a5c;line-height:1.6;font-size:15px;margin:0 0 16px;}
+  button{background:#dfa920;color:#14293f;border:0;border-radius:9px;padding:13px 28px;font-weight:bold;font-size:15px;cursor:pointer;}
+  button:disabled{opacity:.6;cursor:default;}
+  a.home{color:#14293f;}
+</style>
+</head>
+<body>
+<div class="bar"><a href="/"><span>B</span>The Broker Index</a></div>
+<div class="card" id="card">
+  <h1>Unsubscribe</h1>
+  <p>Stop getting welcome emails and review alerts from The Broker Index? You&rsquo;ll still get emails you ask for, like sign-in links.</p>
+  <button id="go">Unsubscribe</button>
+</div>
+<script>
+(function(){
+  var t = new URLSearchParams(location.search).get('t') || '';
+  var card = document.getElementById('card'), btn = document.getElementById('go');
+  function show(h, p){ card.innerHTML = '<h1>'+h+'</h1><p>'+p+'</p><p><a class="home" href="/">Back to The Broker Index</a></p>'; }
+  if (!/^[0-9a-f-]{36}$/i.test(t)) { show('This link doesn’t work', 'Reply to any of our emails with “unsubscribe” and we’ll take you off the list.'); return; }
+  btn.onclick = function(){
+    btn.disabled = true; btn.textContent = 'One moment…';
+    fetch('https://qnxmvzrotgnsgyafewbo.supabase.co/functions/v1/unsubscribe?t=' + encodeURIComponent(t), { method: 'POST' })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (j && j.ok) show('You’re unsubscribed', 'We won’t send you any more of these emails.');
+        else throw 0;
+      })
+      .catch(function(){ btn.disabled = false; btn.textContent = 'Unsubscribe'; show('Something went wrong', 'Please try again, or reply to any of our emails with “unsubscribe” and we’ll take you off the list.'); });
+  };
+})();
+</script>
+</body>
+</html>
