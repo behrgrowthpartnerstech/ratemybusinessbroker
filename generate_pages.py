@@ -41,7 +41,8 @@ def city_slug(name): return re.sub(r'(^-|-$)', '', re.sub(r'[^a-z0-9]+', '-', na
 RE_LICENSE_STATES = {'AK','AZ','CA','CO','FL','GA','ID','MN','NE','NV','OR','SD','UT','WA','WI','WY'}
 CITY_PAGE_MIN = 3      # a city gets its own page at this many listed brokers (GSC 11/29: city queries rank 7–30, states 60–90)
 PEER_LINKS_MAX = 8     # max "other brokers at this firm / in this city" links on a broker page
-FIRM_PAGE_MIN = 4      # a brand gets a reviews page at this many listed brokers
+FIRM_PAGE_MIN = 2      # a firm (national brand or local brokerage) gets a reviews page at this many listed brokers
+FIRM_PAGE = {}         # firm key -> (fname, display name); filled in main() before broker pages render
 
 # National brokerage brands that get a "<brand>-reviews.html" page. Matching is by
 # keyword against the free-text firm field, so office-level variants roll up
@@ -64,6 +65,24 @@ def brand_of(firm):
     for slug, name, keys in FIRM_BRANDS:
         if any(k in f for k in keys): return (slug, name)
     return None
+
+_LEGAL = re.compile(r'[,.]?\s*\b(llc|l\.l\.c|inc|incorporated|corp|corporation|co|ltd|pllc|pc|lp)\b\.?', re.I)
+def firm_display(firm):
+    """'Boss Group International, LLC' -> 'Boss Group International'."""
+    d = _LEGAL.sub('', firm or '').strip(' ,.-')
+    return d or (firm or '').strip()
+def firm_key(firm):
+    """Group key for a firm: national brands roll up; everyone else by normalized name."""
+    f = (firm or '').strip()
+    if not f or f in ('Independent', '—'): return None
+    br = brand_of(f)
+    if br: return ('brand', br[0])
+    k = re.sub(r'[^a-z0-9]+', ' ', firm_display(f).lower()).strip()
+    k = re.sub(r'^the ', '', k)
+    return ('firm', k) if k else None
+def firm_link(firm):
+    hit = FIRM_PAGE.get(firm_key(firm))
+    return (f'<a href="/{hit[0]}" title="All {esc(hit[1])} brokers &amp; reviews">{esc(firm)}</a>' if hit else esc(firm))
 
 def license_blurb(st):
     """(short_html, faq_answer_text) describing broker licensing in this state."""
@@ -288,7 +307,7 @@ def gen_broker_page(b, n_state, ctx=None):
     {face}
     <div style="min-width:0">
       <h1>{esc(name)}{verified}</h1>
-      <div class="firm">{logo}<span>{(lambda br: f'<a href="/{br[0]}-reviews.html" title="All {esc(br[1])} brokers &amp; reviews">{esc(firm)}</a>' if br else esc(firm))(brand_of(firm))}</span></div>
+      <div class="firm">{logo}<span>{firm_link(firm)}</span></div>
       <div class="chips">{chips}</div>
       <div class="plinks">{''.join(plinks) if plinks else '<span style="color:var(--mut);font-weight:400">No contact details on file</span>'}</div>
     </div>
@@ -600,7 +619,7 @@ def gen_city_page(st, city, brokers, state_fname):
     return fname, head(title, desc, fname, jsonld) + body + FOOT
 
 # ---------------------------------------------------------------- firm pages
-def gen_firm_page(slug, brand, brokers):
+def gen_firm_page(slug, brand, brokers, national=True):
     fname = f'{slug}-reviews.html'
     n = len(brokers)
     by_st = collections.defaultdict(list)
@@ -628,7 +647,7 @@ def gen_firm_page(slug, brand, brokers):
         "itemListElement":[{"@type":"ListItem","position":i+1,"name":b['name'],"url":f"{SITE}/{broker_fname(b)}"} for i, b in enumerate(sorted(brokers, key=lambda x: x['name'].lower()))]}
     faq = {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
         {"@type":"Question","name":f"Is {brand} legitimate?",
-         "acceptedAnswer":{"@type":"Answer","text":f"{brand} is an established brokerage network; The Broker Index lists {n} of its brokers across {nstates} states. Like most national brokerage brands it operates through local offices, so the experience depends heavily on the individual broker — which is why reviews here are collected per broker, not per brand."}},
+         "acceptedAnswer":{"@type":"Answer","text":(f"{brand} is an established brokerage network; The Broker Index lists {n} of its brokers across {nstates} states. Like most national brokerage brands it operates through local offices, so the experience depends heavily on the individual broker — which is why reviews here are collected per broker, not per brand." if national else f"{brand} is a business brokerage with {n} brokers listed on The Broker Index. Check each broker's license where the state requires one, ask for references from recently closed deals, and read client reviews on each broker's page.")}},
         {"@type":"Question","name":f"What do {brand} reviews say?",
          "acceptedAnswer":{"@type":"Answer","text":agg_txt}},
         {"@type":"Question","name":f"How much does {brand} charge to sell a business?",
@@ -642,7 +661,7 @@ def gen_firm_page(slug, brand, brokers):
         sections += f'\n  <h2 style="margin-top:34px">{stname} <span class="chip">{len(lst)}</span>{link}</h2>\n  <div class="bgrid">\n' + '\n'.join(broker_card(b) for b in lst) + '\n  </div>'
     body = f'''
 <div class="wide">
-  <div class="crumb"><a href="/">Home</a> › <a href="/brokerage-rankings.html">Brokerages</a> › {esc(brand)}</div>
+  <div class="crumb"><a href="/">Home</a> › <a href="/business-brokerage-firms.html">Brokerages</a> › {esc(brand)}</div>
   <h1>{esc(brand)} Reviews</h1>
   <p style="max-width:720px">Looking for independent reviews of <strong>{esc(brand)}</strong>? The Broker Index lists <strong>{n} {esc(brand)} brokers across {nstates} states</strong>, each rated separately — on professionalism, transparency, consistency, collaboration, command of the deal and documentation — by the sellers and buyers who actually worked with them. National brands operate through local offices, so the broker matters more than the logo: two offices of the same network can deliver very different experiences. The Broker Index is independent and not affiliated with {esc(brand)}; listings are free and <a href="/methodology.html">rankings cannot be bought</a>.</p>
   <div class="cols3 section">{scorebox}
@@ -653,7 +672,7 @@ def gen_firm_page(slug, brand, brokers):
 
   <h2 style="margin-top:40px">FAQ</h2>
   <h3>Is {esc(brand)} legitimate?</h3>
-  <p>{esc(brand)} is an established brokerage network — we list {n} of its brokers across {nstates} states. The experience depends heavily on the individual broker and office, which is why reviews here are per broker, not per brand.</p>
+  <p>{(f"{esc(brand)} is an established brokerage network — we list {n} of its brokers across {nstates} states. The experience depends heavily on the individual broker and office, which is why reviews here are per broker, not per brand." if national else f"{esc(brand)} is a business brokerage with {n} brokers listed here. Check each broker's license where your state requires one, ask for references from recently closed deals, and read the client reviews on each broker's page.")}</p>
   <h3>What do {esc(brand)} reviews say?</h3>
   <p>{agg_txt}</p>
   <h3>How much does {esc(brand)} charge?</h3>
@@ -668,6 +687,55 @@ def gen_firm_page(slug, brand, brokers):
 </div>
 '''
     return fname, head(title, desc, fname, jsonld) + body + FOOT
+
+def gen_firm_index(firm_rows):
+    fname = 'business-brokerage-firms.html'
+    def overall(r):
+        v = [float(x) for x in (r.get('ratings') or {}).values() if 1 <= float(x) <= 5]
+        return (sum(v) / len(v)) * 2 if v else None
+    rows = []
+    for name, f, lst, national in firm_rows:
+        ov = [x for x in (overall(r) for b in lst for r in REVIEWS_BY.get(b['id'], [])) if x is not None]
+        avg = sum(ov) / len(ov) if len(ov) >= 5 else None
+        nst = len({b['state'] for b in lst if b['state'] in STATES})
+        rows.append((name, f, len(lst), nst, avg, len(ov), national))
+    rows.sort(key=lambda r: (r[4] is None, -(r[4] or 0), -r[2], r[0].lower()))
+    rated = sum(1 for r in rows if r[4] is not None)
+    trs = ''.join(
+        f'<tr><td style="padding:10px 8px;color:var(--mut)">{i+1}</td>'
+        f'<td style="padding:10px 8px"><a href="/{f}"><b>{esc(n)}</b></a>{" <span class=\"chip\">National</span>" if nat else ""}</td>'
+        f'<td style="padding:10px 8px;text-align:right">{c}</td><td style="padding:10px 8px;text-align:right">{s}</td>'
+        f'<td style="padding:10px 8px;text-align:right">{(f"<b>{a:.1f}</b>/10" if a is not None else "<span style=\"color:var(--mut)\">Not yet rated</span>")}</td>'
+        f'<td style="padding:10px 8px;text-align:right">{rv}</td></tr>'
+        for i, (n, f, c, s, a, rv, nat) in enumerate(rows))
+    title = f'Business Brokerage Firms Ranked — {len(rows)} Firms Compared | The Broker Index'
+    desc = f'Compare {len(rows)} business brokerage firms, from national networks like Transworld and Sunbelt to local brokerages, by client ratings, brokers listed and states covered.'
+    itemlist = {"@context":"https://schema.org","@type":"ItemList","name":"Business brokerage firms","numberOfItems":len(rows),
+        "itemListElement":[{"@type":"ListItem","position":i+1,"name":r[0],"url":f"{SITE}/{r[1]}"} for i, r in enumerate(rows)]}
+    jsonld = '<script type="application/ld+json">\n' + json.dumps(itemlist, ensure_ascii=False) + '\n</script>'
+    note = (f'{rated} firm{"" if rated==1 else "s"} have enough client reviews (5+) for a firm-wide score and are ranked first by it; the rest are listed by number of brokers until their reviews come in.'
+            if rated else 'No firm has five or more client reviews yet, so firms are listed by number of brokers for now. As reviews come in, firms with 5+ reviews are ranked by their average client score.')
+    body = f'''
+<div class="wide">
+  <div class="crumb"><a href="/">Home</a> › Brokerage firms</div>
+  <h1>Business brokerage firms, ranked</h1>
+  <p style="max-width:720px">{len(rows)} brokerage firms with two or more brokers on The Broker Index, from national networks to single-office shops. A firm's score is the plain average of every published client review of its listed brokers. {note} Rankings can't be bought; see the <a href="/methodology.html">methodology</a>.</p>
+  <div style="overflow-x:auto;margin-top:18px">
+  <table style="width:100%;border-collapse:collapse;font-size:15px;min-width:640px">
+    <thead><tr style="text-align:left;font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--ink)">
+      <th style="padding:10px 8px">#</th><th style="padding:10px 8px">Firm</th><th style="padding:10px 8px;text-align:right">Brokers</th><th style="padding:10px 8px;text-align:right">States</th><th style="padding:10px 8px;text-align:right">Client score</th><th style="padding:10px 8px;text-align:right">Reviews</th></tr></thead>
+    <tbody>{trs}</tbody>
+  </table>
+  </div>
+  <p style="font-size:13px;color:var(--mut);margin-top:12px">Individual brokers matter more than the logo: two offices of the same firm can deliver very different experiences. Compare the brokers themselves on each firm's page, or <a href="/business-brokers-by-state.html">browse brokers by state</a>.</p>
+  <div class="cta">
+    <h4>Worked with one of these firms?</h4>
+    <p>Rate the broker you worked with. Every review counts toward their firm's score.</p>
+    <a href="/write-a-review.html">Write a review →</a>
+  </div>
+</div>
+'''
+    return fname, head(title, desc, fname, jsonld, nav='tools') + body + FOOT
 
 def gen_state_index(by_state, state_files):
     fname = 'business-brokers-by-state.html'
@@ -768,17 +836,31 @@ def main():
     fname, page = gen_state_index(by_state, state_files)
     open(os.path.join(OUT, fname), 'w').write(page)
 
-    # national-brand firm pages
-    by_brand = collections.defaultdict(list)
+    # firm pages: national brands roll up across offices; local brokerages grouped by normalized name
+    groups = collections.defaultdict(list)
     for b in brokers:
-        br = brand_of(b['firm'])
-        if br: by_brand[br].append(b)
-    firm_files = []
-    for (slug, brand), lst in sorted(by_brand.items()):
+        k = firm_key(b['firm'])
+        if k: groups[k].append(b)
+    firm_files, firm_rows = [], []
+    taken = {f for f in os.listdir(OUT) if f.endswith('.html')}
+    for k, lst in sorted(groups.items()):
         if len(lst) < FIRM_PAGE_MIN: continue
-        fname, page = gen_firm_page(slug, brand, lst)
+        if k[0] == 'brand':
+            slug, name = next((s_, n_) for s_, n_, _ in FIRM_BRANDS if s_ == k[1]); national = True
+        else:
+            name = collections.Counter(firm_display(b['firm']) for b in lst).most_common(1)[0][0]
+            slug = city_slug(name); national = False
+        fname = f'{slug}-reviews.html'
+        if fname in taken and fname not in firm_files and not open(os.path.join(OUT, fname)).read().count('Independent client reviews of'):
+            continue   # never overwrite an article or other hand-made page
+        FIRM_PAGE[k] = (fname, name)
+        fname, page = gen_firm_page(slug, name, lst, national)
         open(os.path.join(OUT, fname), 'w').write(page)
         firm_files.append(fname)
+        firm_rows.append((name, fname, lst, national))
+    fname, page = gen_firm_index(firm_rows)
+    open(os.path.join(OUT, fname), 'w').write(page)
+    firm_files.append(fname)
 
     by_firm = collections.defaultdict(list)
     for b in brokers:
@@ -796,8 +878,8 @@ def main():
             'city_peers': sorted([p for p in by_city_n.get(ckey, []) if p['slug'] != b['slug']], key=lambda p: p['name'].lower()) if ckey else [],
             'city_page': city_page_of.get(ckey),
             'state_page': state_files.get(b['state']), 'state_name': STATES.get(b['state'], ''),
-            'brand_page': f'{br[0]}-reviews.html' if br and f'{br[0]}-reviews.html' in firm_files else None,
-            'brand_name': br[1] if br else '',
+            'brand_page': (FIRM_PAGE.get(firm_key(b['firm'])) or (None,))[0],
+            'brand_name': (FIRM_PAGE.get(firm_key(b['firm'])) or (None, ''))[1],
         }
         open(os.path.join(OUT, broker_fname(b)), 'w').write(gen_broker_page(b, n_state, ctx))
         broker_files.append(broker_fname(b))
