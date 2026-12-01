@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brokers: Claim Your Profile | The Broker Index</title>
-<meta name="description" content="Are you a business broker listed on The Broker Index? Claim your profile to verify your details, add your bio and contact links, respond to reviews, and receive a monthly report of how clients rate you. Free. Reviews and scores stay independent.">
+<title>Claim Your Broker Profile | The Broker Index</title>
+<meta name="description" content="Business brokers: claim your profile on The Broker Index. Verify your details, add a bio and contact links, respond to reviews and get a monthly report of how clients rate you. Free. Reviews and scores stay independent.">
 <link rel="canonical" href="https://ratemybusinessbroker.com/claim.html">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:title" content="Brokers: claim your profile"><meta property="og:description" content="Verify your details, get a monthly client-feedback report. Free. Reviews stay independent."><meta property="og:url" content="https://ratemybusinessbroker.com/claim.html"><meta property="og:image" content="https://ratemybusinessbroker.com/og-image.png">
+<meta property="og:title" content="Claim Your Broker Profile | The Broker Index"><meta property="og:description" content="Verify your details. Get a monthly client-feedback report. Free. Reviews stay independent."><meta property="og:url" content="https://ratemybusinessbroker.com/claim.html"><meta property="og:image" content="https://ratemybusinessbroker.com/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/_shared.css">
@@ -18,7 +18,7 @@
 <div id="site-header"></div>
 <main class="wrap app" style="max-width:760px">
   <div class="pagehead"><div class="eyebrow">For brokers</div><h1>Claim your profile</h1>
-    <p class="lead">Claiming is free. It lets you confirm your contact details and specialties, upload your own headshot and firm logo, shows a Verified mark on your page, and gets you a monthly email of how clients rate you, with trends. It never lets you edit, remove or reorder reviews — that's what makes the mark worth having.</p></div>
+    <p class="lead">Free. Confirm your contact details and specialties, upload your headshot and firm logo, get a Verified mark and a monthly email of how clients rate you, with trends. You can never edit, remove or reorder reviews. That is why the mark means something.</p></div>
 
   <div class="cols3 section">
     <div class="panel"><b>You can</b><p class="sub">Correct name, firm, location, website, LinkedIn, phone and specialties. Add a bio. Post up to five active listings.</p></div>
@@ -33,9 +33,9 @@
     <div id="claimform" hidden>
       <div id="emailnudge"></div>
       <label class="fl" for="c-email">Work email at your firm <span class="req">*</span></label><input class="fi" id="c-email" type="email" placeholder="you@yourfirm.com">
-      <div class="hint">Fastest path: an email at the firm's own domain. Personal addresses are accepted but need another check.</div>
+      <div class="hint">Fastest: an email at your firm's domain. Personal addresses work but need a manual check.</div>
       <label class="fl" for="c-method">How should we verify you?</label>
-      <select class="fi" id="c-method"><option value="email">Email at my firm's domain (automatic)</option><option value="linkedin">Message from my LinkedIn profile</option><option value="phone">Call the number on my firm's website</option><option value="other">Other — I'll explain below</option></select>
+      <select class="fi" id="c-method"><option value="email">Email at my firm's domain (automatic)</option><option value="linkedin">Message from my LinkedIn profile</option><option value="phone">Call the number on my firm's website</option><option value="other">Other (explain below)</option></select>
       <label class="fl" for="c-ev">Anything that helps us confirm it's you</label><textarea class="fi" id="c-ev" maxlength="500" style="min-height:80px" placeholder="LinkedIn URL, firm bio page, license number…"></textarea>
       <div class="msg" id="msg"></div>
       <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn gold" id="btn" onclick="submitClaim()">Submit claim</button><span class="hint">Signed in with your work email? You&rsquo;re verified right away. Other emails are checked by hand within two business days.</span></div>
@@ -45,7 +45,7 @@
 
   <div class="panel section" id="badge">
     <h2 style="font-size:20px">Put your rating on your website</h2>
-    <p class="sub" style="margin-top:8px">Add this badge to your site and it links straight to your profile, where prospects can read your independent client reviews. Clients trust a rating they can check over one you assert — brokers who show theirs convert the skeptics. Free for every listed broker; looks best once you've claimed and verified.</p>
+    <p class="sub" style="margin-top:8px">The badge links to your profile, where prospects read your independent client reviews. Prospects trust a rating they can check. Free for every listed broker. Best after you claim and verify.</p>
     <p style="margin:14px 0 10px"><img src="/badge.svg" alt="Rated on The Broker Index" width="240" height="52" style="display:block"></p>
     <label class="fl" for="badge-code">Copy this HTML into your site (footer, bio page, or contact page)</label>
     <textarea class="fi" id="badge-code" readonly rows="4" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;min-height:92px" onclick="this.select()"></textarea>
@@ -90,7 +90,7 @@ async function submitClaim(){
   $('#btn').disabled=true;
   const r=await TBI.sb.from('broker_claims').insert({broker_id:bid,user_id:TBI.user.id,work_email:email,method:$('#c-method').value,evidence:$('#c-ev').value.trim()});
   $('#btn').disabled=false;
-  if(r.error){m.className='msg err';m.textContent=/unique|duplicate/i.test(r.error.message)?'You already have a claim on this profile — we’ll be in touch.':r.error.message;return;}
+  if(r.error){m.className='msg err';m.textContent=/unique|duplicate/i.test(r.error.message)?'You already have a claim on this profile. We will email you.':r.error.message;return;}
   let st=''; try{ const c=await TBI.sb.from('broker_claims').select('status').eq('broker_id',bid).eq('user_id',TBI.user.id).maybeSingle(); st=c&&c.data&&c.data.status||''; }catch(e){}
   m.className='msg ok'; m.textContent= st==='approved' ? 'You’re verified. Check your email for next steps.' : 'Claim received. We’ll check it by hand and email you within two business days.'; try{gtag('event','claim_submit');}catch(e){}
 }

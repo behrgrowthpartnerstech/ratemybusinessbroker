@@ -13,7 +13,7 @@
 <body data-nav="admin">
 <div id="site-header"></div>
 <main class="wrap app">
-  <div class="pagehead"><h1>Admin</h1><p class="sub">Only your account can see this — enforced by the database, not by this page.</p></div>
+  <div class="pagehead"><h1>Admin</h1><p class="sub">Only your account can see this. The database enforces it, not this page.</p></div>
   <div class="tabs" id="tabs">
     <button class="on" data-t="pending" onclick="tab('pending')">Pending reviews</button>
     <button data-t="firmpending" onclick="tab('firmpending')">Pending firm reviews</button>
@@ -74,7 +74,7 @@ async function load(){
   }
   if (cur==='brokers'){
     $('#out').innerHTML = `<div class="tsearch" style="max-width:420px;margin-bottom:12px"><input class="fi" id="bs" placeholder="Search brokers by name, firm, city…" oninput="brokerRows(this.value)"></div>
-      <div class="hint" style="margin-bottom:10px">Revoke = page goes back to unclaimed (owner loses edit access; reviews untouched). Delete = removes the broker AND all their reviews, permanently.</div><div id="brows"></div>`;
+      <div class="hint" style="margin-bottom:10px">Revoke: page goes back to unclaimed. Owner loses edit access. Reviews untouched. Delete: removes the broker AND all their reviews, permanently.</div><div id="brows"></div>`;
     brokerRows('');
   }
   if (cur==='reports'){
@@ -99,7 +99,7 @@ function editBroker(bid){ const b=TBI.brokers.find(x=>x.id===bid);
     <label class="fl" for="eb-pin">Rank pin (blank = none)</label><input class="fi" id="eb-pin" type="number" min="1" value="${b.rank_pin||''}">
     <div class="msg" id="eb-msg"></div><div style="margin-top:14px"><button class="btn navy wide" onclick="saveBroker('${bid}')">Save</button></div></div>`); }
 async function saveBroker(bid){ const m=$('#eb-msg'); const row={name:$('#eb-name').value.trim(),firm:$('#eb-firm').value.trim()||'Independent',city:$('#eb-city').value.trim()||'—',state:($('#eb-state').value.trim().toUpperCase()||'—'),website:$('#eb-web').value.trim(),photo:$('#eb-photo').value.trim(),specialty:$('#eb-spec').value.trim()||'general SMB',rank_pin:$('#eb-pin').value?+$('#eb-pin').value:null}; const r=await sb.from('brokers').update(row).eq('id',bid); if(r.error){m.className='msg err';m.textContent=r.error.message;return;} TBI.closeModal(); TBI.toast('Saved'); await TBI.load({force:true}); brokerRows($('#bs').value); }
-async function approveReq(id){ const slug=prompt('Slug for the new broker page (leave blank to auto-generate):','')||null; const r=await sb.rpc('admin_approve_listing_request',{req:id,p_slug:slug}); if(r.error) return TBI.toast(r.error.message); TBI.toast('Broker created, waiting reviews published. Regenerate pages (GitHub Action) to get the static profile page.'); await TBI.load({force:true}); load(); }
+async function approveReq(id){ const slug=prompt('Slug for the new broker page (leave blank to auto-generate):','')||null; const r=await sb.rpc('admin_approve_listing_request',{req:id,p_slug:slug}); if(r.error) return TBI.toast(r.error.message); TBI.toast('Broker created. Waiting reviews published. Run the GitHub Action to regenerate the static profile page.'); await TBI.load({force:true}); load(); }
 async function linkExisting(rid){ const s=prompt('Slug of the existing broker to attach this review to:'); if(!s) return; const b=TBI.brokers.find(x=>x.slug===s.trim()); if(!b) return TBI.toast('No broker with that slug'); const r=await sb.rpc('admin_publish_pending_review',{rid,bid:b.id}); if(r.error) return TBI.toast(r.error.message); TBI.toast('Published on '+b.name); load(); }
 async function publish(rid){ const v=(await sb.from('reviews').select('broker_id').eq('id',rid).single()).data; const r=await sb.rpc('admin_publish_pending_review',{rid,bid:v.broker_id}); if(r.error) return TBI.toast(r.error.message); TBI.toast('Published'); load(); }
 async function reject(rid){ const note=prompt('Reason (the reviewer sees this):'); if(note===null) return; const r=await sb.from('reviews').update({status:'rejected',mod_note:note.slice(0,500)}).eq('id',rid); if(r.error) return TBI.toast(r.error.message); TBI.toast('Rejected'); load(); }

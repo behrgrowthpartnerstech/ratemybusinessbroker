@@ -1,5 +1,5 @@
 /* ============================================================================
-   The Broker Index — site shell
+   The Broker Index: site shell
    ONE source of truth for the header nav, mobile menu, footer and the
    first-visit entry modal. Every page includes:
      <div id="site-header"></div>  ...page...  <div id="site-footer"></div>
@@ -77,7 +77,7 @@
     }).join('');
     return '<footer class="site"><div class="wrap">'
       + '<div class="fcols"><div><div class="fbrand">The Broker Index</div>'
-      + '<div class="fdesc">Independent ratings of M&amp;A business brokers from the buyers and sellers who worked with them. Six parameters. No pay-to-play. Ratings reflect the opinions of individual reviewers, not the site.</div></div>'
+      + '<div class="fdesc">Ratings of M&amp;A business brokers by the buyers and sellers who worked with them. Rankings cannot be bought. Reviews are the opinions of individual reviewers, not of this site.</div></div>'
       + cols + '</div>'
       + '<div class="fbot"><span>&copy; ' + new Date().getFullYear() + ' The Broker Index &middot; ratemybusinessbroker.com</span>'
       + '<span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/methodology.html#moderation">How reviews are moderated</a></span></div>'
@@ -96,11 +96,11 @@
     el.innerHTML = '<div class="box" tabindex="-1">'
       + '<button class="x" type="button" aria-label="Close" data-close>&#10005;</button>'
       + '<div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dfa920" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>'
-      + '<h2 id="entry-h" class="serif">Are you a prospective seller looking for the perfect broker?</h2>'
-      + '<p>Take a two-minute quiz and we’ll find them for you — matched on your location, industry, and what matters most to you.</p>'
+      + '<h2 id="entry-h" class="serif">Selling your business? Find the right broker.</h2>'
+      + '<p>Take a two-minute quiz. We match you on location, industry and what matters to you.</p>'
       + '<a class="btn gold" href="/find-my-perfect-broker.html">Take the quiz</a>'
-      + '<button type="button" class="notnow" data-close>Not right now</button>'
-      + '<div class="alt"><a href="/claim.html">Are you a broker? Claim your page</a></div>'
+      + '<button type="button" class="notnow" data-close>Not now</button>'
+      + '<div class="alt"><a href="/claim.html">Brokers: claim your page</a></div>'
       + '</div>';
     function seen() { try { localStorage.setItem('tbi.entry.seen', '1'); } catch (e) {} }
     function close() { seen(); el.remove(); document.removeEventListener('keydown', onKey); }

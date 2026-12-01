@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Find My Perfect Broker — Free Business Broker Matching Quiz | The Broker Index</title>
-<meta name="description" content="Selling a business? Answer four quick questions — location, industry, revenue and what matters most to you — and get matched to the five best-rated business brokers for your sale, with the reasons why. Free, no obligation, optional email introduction.">
+<title>Find My Perfect Broker | The Broker Index</title>
+<meta name="description" content="Answer four questions (location, industry, revenue, priorities) and get the five best-rated business brokers for your sale, with reasons. Free. No obligation. Optional email introduction.">
 <link rel="canonical" href="https://ratemybusinessbroker.com/find-my-perfect-broker.html">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="The Broker Index">
-<meta property="og:title" content="Find My Perfect Broker — free matching quiz">
+<meta property="og:title" content="Find My Perfect Broker | The Broker Index">
 <meta property="og:description" content="Four questions. Five matched business brokers, ranked, with the reasons. Optional email introduction.">
 <meta property="og:url" content="https://ratemybusinessbroker.com/find-my-perfect-broker.html">
 <meta property="og:image" content="https://ratemybusinessbroker.com/og-image.png">
@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/_shared.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Find My Perfect Broker","url":"https://ratemybusinessbroker.com/find-my-perfect-broker.html","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A free quiz that matches business owners planning a sale with the best-rated M&A business brokers for their state, industry, deal size and priorities.","publisher":{"@type":"Organization","name":"The Broker Index","url":"https://ratemybusinessbroker.com/"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"Find My Perfect Broker","url":"https://ratemybusinessbroker.com/find-my-perfect-broker.html","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free quiz that matches business owners planning a sale with the best-rated M&A business brokers for their state, industry, deal size and priorities.","publisher":{"@type":"Organization","name":"The Broker Index","url":"https://ratemybusinessbroker.com/"}}
 </script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-KTQ1BWRBJC"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-KTQ1BWRBJC');</script>
@@ -28,7 +28,7 @@
   <div class="pagehead">
     <div class="eyebrow">Free tool</div>
     <h1>Find My Perfect Broker</h1>
-    <p class="lead">Answer four questions and we'll match you with the five brokers best suited to your sale — based on where they work, what they specialise in, and how past clients rated them. Takes about two minutes.</p>
+    <p class="lead">Four questions, about two minutes. You get the five brokers best suited to your sale, based on where they work, what they specialise in and how past clients rated them.</p>
   </div>
 
   <div class="progress" id="progress"></div>
@@ -36,7 +36,7 @@
 
   <div class="section" id="how" style="margin-top:40px">
     <h2>How the matching works</h2>
-    <p class="sub" style="max-width:680px;margin-top:8px;line-height:1.6">We start with every broker who covers your state, then rank by industry fit, deal-size fit, and — where a broker has enough reviews — how sellers rated them on the parameters you said matter most. Brokers without reviews yet can still match on fit; we say so in the result rather than inventing a score. Rankings can't be bought, and requesting an introduction costs nothing. Read the full <a href="/methodology.html">methodology</a>.</p>
+    <p class="sub" style="max-width:680px;margin-top:8px;line-height:1.6">We take every broker who covers your state and rank by industry fit, deal-size fit and, where a broker has enough reviews, how sellers rated them on your top parameters. Brokers without reviews can still match on fit. The result says so. We don't invent a score. Rankings can't be bought. Introductions are free. Full <a href="/methodology.html">methodology</a>.</p>
   </div>
 </main>
 
@@ -51,7 +51,7 @@ const TIMELINES = ['Ready now','Within 6 months','Within 12 months','Just explor
 const A = { step:1, state:'', industry:'', size:'', timeline:'', priorities:[], picked:new Set(), results:[] };
 const esc = TBI.esc, $ = TBI.$;
 
-// industry keyword → specialty text match (brokers.specialty is free text separated by |)
+// industry keyword to specialty text match (brokers.specialty is free text separated by |)
 const IND_KEYS = {'Manufacturing':['manufactur','industrial'],'Professional services':['service','consult','staffing','agency','account','insurance'],'Healthcare':['health','medical','dental','pharm','clinic','vet'],'Restaurants & hospitality':['restaurant','hospitality','food','bar','hotel','franchise'],'Construction & trades':['construct','contractor','hvac','plumb','electric','roof','landscap','trade'],'Technology & SaaS':['tech','software','saas','it ','digital','ecommerce'],'Retail & e-commerce':['retail','e-commerce','ecommerce','store','amazon'],'Transportation & logistics':['transport','logistic','trucking','freight','auto'],'Distribution & wholesale':['distribut','wholesale','supply'],'Home services':['home service','cleaning','pest','pool','lawn','landscap'],'Other':[]};
 
 function progress(){ $('#progress').innerHTML = A.step<=4 ? [1,2,3,4].map(n=>`<i class="${n<=A.step?'on':''}"></i>`).join('') + `<span>Step ${A.step} of 4</span>` : ''; }
@@ -64,16 +64,16 @@ function renderQuiz(){
   const q = $('#quiz');
   if (A.step===1){
     const states = [...new Set(TBI.brokers.map(b=>b.state).filter(s=>STATES[s]))].sort((a,b)=>STATES[a].localeCompare(STATES[b]));
-    q.innerHTML = `<h2>Where is the business located?</h2><p class="sub" style="margin-bottom:12px">We match on brokers who actually work in your state.</p>
+    q.innerHTML = `<h2>Where is the business located?</h2><p class="sub" style="margin-bottom:12px">We only match brokers who work in your state.</p>
       <select class="fi" style="max-width:360px" onchange="if(this.value)pick('state',this.value)"><option value="">Choose a state…</option>${states.map(s=>`<option value="${s}">${STATES[s]}</option>`).join('')}</select>`;
   } else if (A.step===2){
     q.innerHTML = `<h2>What industry is it in?</h2><p class="sub" style="margin-bottom:12px">Brokers who list your industry as a specialty rank higher.</p>` + choice(TBI.INDUSTRIES.map(i=>[i,i]), 'industry', 'c3');
   } else if (A.step===3){
-    q.innerHTML = `<h2>Roughly what is annual revenue?</h2><p class="sub" style="margin-bottom:12px">Used to match deal size and to tell the broker what to expect.</p>` + choice(TBI.DEAL_SIZES.map(s=>[s,s]), 'size', 'c3')
+    q.innerHTML = `<h2>Roughly what is annual revenue?</h2><p class="sub" style="margin-bottom:12px">Used to match deal size. The broker sees it too.</p>` + choice(TBI.DEAL_SIZES.map(s=>[s,s]), 'size', 'c3')
       + `<label class="fl" style="margin-top:22px">How soon do you want to sell?</label><div class="choice c4">${TIMELINES.map(t=>`<button type="button" class="${A.timeline===t?'on':''}" onclick="A.timeline='${t}';renderQuiz()">${t}</button>`).join('')}</div>
       <div style="margin-top:18px"><button class="btn navy" ${A.size?'':'disabled'} onclick="A.step=4;renderQuiz()">Continue</button></div>`;
   } else if (A.step===4){
-    q.innerHTML = `<h2>What matters most to you?</h2><p class="sub" style="margin-bottom:12px">Pick up to two. We weight the match toward brokers who score highest on these.</p>
+    q.innerHTML = `<h2>What matters most to you?</h2><p class="sub" style="margin-bottom:12px">Pick up to two. Brokers who score highest on these rank higher.</p>
       <div class="choice">${TBI.PARAMS.map(([k,l,s])=>`<button type="button" class="${A.priorities.includes(k)?'on':''}" onclick="togglePri('${k}')">${l}<small>${s}</small></button>`).join('')}</div>
       <div style="margin-top:18px;display:flex;gap:10px;align-items:center"><button class="btn gold" onclick="finish()">See my matches</button><button class="btn line sm" onclick="A.step=3;renderQuiz()">Back</button></div>`;
   } else renderResults();
@@ -95,7 +95,7 @@ function matchAll(){
       q = base * 3;                                              // up to 30 points from quality
       if (A.priorities.length) { const p = A.priorities.map(k=>(s&&s.params[k])||full.params[k]).filter(Boolean); if (p.length){ const m=p.reduce((a,c)=>a+c,0)/p.length; q += (m-7)*4; why.push('rated '+TBI.fmt(m)+' on '+A.priorities.map(k=>TBI.PARAMS.find(x=>x[0]===k)[1].toLowerCase()).join(' & ')); } }
       why.push(full.count+' review'+(full.count===1?'':'s')+(s?' · sellers rate '+TBI.fmt(s.score):''));
-    } else why.push(sc?sc.count+' review'+(sc.count===1?'':'s')+' so far':'no reviews yet — matched on fit');
+    } else why.push(sc?sc.count+' review'+(sc.count===1?'':'s')+' so far':'no reviews yet, matched on fit');
     return { b, total: fit+q, why, sc: full, s };
   }).filter(Boolean).sort((a,b)=>b.total-a.total || a.b.name.localeCompare(b.b.name)).slice(0,5);
 }
@@ -104,7 +104,7 @@ function finish(){ A.results = matchAll(); A.step=5; renderQuiz(); window.scroll
 
 function renderResults(){
   const q = $('#quiz'), r = A.results;
-  if (!r.length){ q.innerHTML = `<h2>No brokers listed in ${STATES[A.state]} yet</h2><p class="sub">We're adding states continuously. <a href="/write-a-review.html">Know a broker there? Add them with a review.</a></p><button class="btn line" style="margin-top:14px" onclick="restart()">Start over</button>`; return; }
+  if (!r.length){ q.innerHTML = `<h2>No brokers listed in ${STATES[A.state]} yet</h2><p class="sub">We add states all the time. <a href="/write-a-review.html">Know a broker there? Add them with a review.</a></p><button class="btn line" style="margin-top:14px" onclick="restart()">Start over</button>`; return; }
   const pri = A.priorities.map(k=>TBI.PARAMS.find(x=>x[0]===k)[1].toLowerCase()).join(' and ');
   q.innerHTML = `<h2>Your top ${r.length} match${r.length===1?'':'es'}</h2>
     <p class="sub">Matched on ${STATES[A.state]}, ${A.industry.toLowerCase()}, ${A.size}${pri?', weighted toward '+pri:''}.</p>
@@ -136,17 +136,17 @@ function introForm(){
 async function sendIntro(){
   const m = $('#in-msg'), name=$('#in-name').value.trim(), email=$('#in-email').value.trim();
   if (!name||!/.+@.+\..+/.test(email)) { m.className='msg err'; m.textContent='Name and a valid email are required.'; return; }
-  if (!$('#in-consent').checked) { m.className='msg err'; m.textContent='Please confirm you’re happy for us to pass your details on.'; return; }
+  if (!$('#in-consent').checked) { m.className='msg err'; m.textContent='Tick the box to let us pass your details on.'; return; }
   $('#in-btn').disabled = true;
   const row = { user_id: TBI.user?TBI.user.id:null, name, email, note:$('#in-note').value.trim(), state:A.state, industry:A.industry, deal_size:A.size, timeline:A.timeline, priorities:A.priorities, broker_ids:[...A.picked], consent:true };
   const r = await TBI.sb.from('introductions').insert(row);
   $('#in-btn').disabled = false;
   if (r.error){ m.className='msg err'; m.textContent=r.error.message; return; }
-  TBI.closeModal(); TBI.toast('Request received — we’ll email the introduction within one business day.');
+  TBI.closeModal(); TBI.toast('Request received. We email the introduction within one business day.');
   try{ gtag('event','intro_request',{brokers:A.picked.size}); }catch(e){}
 }
 
-(async()=>{ await TBI.ready; try{ await TBI.load(); }catch(e){ $('#quiz').innerHTML='<div class="empty">Could not load the directory. Please refresh.</div>'; return; } renderQuiz(); })();
+(async()=>{ await TBI.ready; try{ await TBI.load(); }catch(e){ $('#quiz').innerHTML='<div class="empty">Directory failed to load. Refresh the page.</div>'; return; } renderQuiz(); })();
 </script>
 </body>
 </html>

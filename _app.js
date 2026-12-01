@@ -1,5 +1,5 @@
 /* ============================================================================
-   The Broker Index — core app module (shared by every page)
+   The Broker Index: core app module (shared by every page)
    Requires: supabase-js UMD loaded before this file, _shell.js on the page.
    Exposes window.TBI.
    ========================================================================== */
@@ -16,13 +16,13 @@
     ['professionalism', 'Professionalism', 'Responsive, prepared, respectful'],
     ['transparency', 'Transparency', 'Honest about fees, value & counterparties'],
     ['consistency', 'Consistency', 'Same story & effort start to finish'],
-    ['collaboration', 'Collaboration', 'Worked with you, not around you'],
+    ['collaboration', 'Collaboration', 'Kept you in the loop'],
     ['command', 'Command of the deal', 'Controlled process & negotiations'],
     ['documentation', 'Quality of documentation', 'CIMs, financials, paperwork']
   ];
 
   // Minimum review counts before a number is shown. A broker is ranked from the
-  // first review (owner decision, Sept 20). Raise these once volume allows — one place.
+  // first review (owner decision, Sept 20). Raise these once volume allows (one place).
   var MIN = { score: 1, side: 1, rank: 1, firm: 10, firmAgents: 3 };
   // Brokerages are ranked two separate ways, both plain averages, from the first rating:
   //   member rating — members rate the firm itself, 1–5 stars (shown 0–10)
@@ -73,7 +73,7 @@
        - the last known profile is cached, so restored pages paint signed-in state
          immediately from cache and only re-verify in the background
        - the username prompt opens ONLY after a successful profile fetch that
-         positively returns username = null — never on a failed or pending fetch
+         positively returns username = null, never on a failed or pending fetch
        - pageshow (bfcache) triggers a silent re-check instead of a re-prompt   */
   var CACHE_KEY = 'tbi.profile.v1';
   function readCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { return null; } }
@@ -121,7 +121,7 @@
       + '<div class="mbody">'
       + '<button class="gbtn" onclick="TBI.googleSignIn()"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 40.4 44 35 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continue with Google</button>'
       + '<div class="ordiv"><span>or</span></div>'
-      + '<p class="hint">No password needed — we email you a one-time sign-in link. Business broker? Use your work email so we can verify you right away.</p>'
+      + '<p class="hint">No password. We email you a one-time sign-in link. Brokers: use your work email so we can verify you.</p>'
       + '<label class="fl" for="au-email">Email</label><input class="fi" id="au-email" type="email" placeholder="you@example.com" onkeydown="if(event.key===\'Enter\')TBI.sendLink()">'
       + '<div class="msg" id="au-msg"></div>'
       + '<div style="margin-top:16px"><button class="btn navy wide" id="au-btn" onclick="TBI.sendLink()">Email me a sign-in link</button></div></div>', true);
@@ -129,7 +129,7 @@
   };
   T.googleSignIn = async function () {
     var r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + location.search } });
-    if (r.error) { var m = $('#au-msg'); m.className = 'msg err'; m.textContent = 'Google sign-in isn’t enabled yet — use the email link below.'; }
+    if (r.error) { var m = $('#au-msg'); m.className = 'msg err'; m.textContent = 'Google sign-in is not on yet. Use the email link below.'; }
   };
   T.sendLink = async function () {
     var email = $('#au-email').value.trim(), m = $('#au-msg');
@@ -262,8 +262,10 @@
     var bv = T.reviews.filter(function (r) { return ids[r.broker_id]; }).map(reviewStars).filter(function (v) { return v != null; });
     var rated = agents.filter(function (b) { return (T.scores[b.id] || {}).count; }).length;
     var states = {}; agents.forEach(function (b) { if (b.state && b.state !== '—') states[b.state] = 1; });
+    var lc = {}; agents.forEach(function (b) { if (b.logo) lc[b.logo] = (lc[b.logo] || 0) + 1; });
+    var logo = Object.keys(lc).sort(function (a, c) { return lc[c] - lc[a]; })[0] || '';
     var m = slug ? T.firmScores[slug] : null;
-    return { firm: name, slug: slug, file: file || (slug ? slug + '-reviews.html' : ''), agents: agents, states: Object.keys(states),
+    return { firm: name, slug: slug, logo: logo, file: file || (slug ? slug + '-reviews.html' : ''), agents: agents, states: Object.keys(states),
       member: m ? m.score : null, memberCount: m ? m.count : 0,
       broker: avg10(bv), brokerCount: bv.length, brokersRated: rated };
   }
@@ -302,8 +304,8 @@
     var box = function (lab, score, note, cls, empty) { return '<div class="panel ' + (cls || '') + '"><div class="scorebox"><div class="lab">' + lab + '</div>' + (score != null ? '<div class="big">' + T.fmt(score) + '<small>/ 10</small></div><div class="n">' + note + '</div>' : '<div class="big" style="font-size:20px;color:var(--mut)">Not yet rated</div><div class="n">' + empty + '</div>') + '</div></div>'; };
     var html = '<div class="cols2" style="grid-template-columns:1fr 1fr">'
       + box('Member rating of the firm', f.member, f.memberCount + ' rating' + (f.memberCount === 1 ? '' : 's'), 'navy', '<a href="' + rateUrl + '" style="color:inherit;text-decoration:underline">Be the first to rate ' + esc(name) + '</a>')
-      + box('Average broker review', f.broker, f.brokerCount + ' review' + (f.brokerCount === 1 ? '' : 's') + ' of ' + f.brokersRated + ' broker' + (f.brokersRated === 1 ? '' : 's'), '', 'Fills in as its brokers are reviewed')
-      + '</div><p class="hint" style="margin-top:8px">See how ' + esc(name) + ' compares in the <a href="/brokerage-rankings.html">brokerage rankings</a>.</p>';
+      + box('Average broker review', f.broker, f.brokerCount + ' review' + (f.brokerCount === 1 ? '' : 's') + ' of ' + f.brokersRated + ' broker' + (f.brokersRated === 1 ? '' : 's'), '', 'Shows once its brokers are reviewed')
+      + '</div><p class="hint" style="margin-top:8px">Compare ' + esc(name) + ' in the <a href="/brokerage-rankings.html">brokerage rankings</a>.</p>';
     var revs = T.firmReviews.filter(function (r) { return r.firm_slug === slug; }).sort(function (a, c) { return new Date(c.created_at) - new Date(a.created_at); });
     html += '<div class="section"><div class="sechead"><h2>Member ratings of ' + esc(name) + ' <span class="chip">' + revs.length + '</span></h2><a class="btn gold" href="' + rateUrl + '">Rate this brokerage</a></div>'
       + (revs.length ? revs.map(T.renderFirmReview).join('') : '<p class="hint">No one has rated ' + esc(name) + ' yet.</p>') + '</div>';
@@ -343,7 +345,7 @@
     if (!T.requireUser('Sign in to report a review')) return;
     var reason = prompt('Why are you reporting this review? (e.g. not first-hand, names a third party, wrong broker)'); if (!reason) return;
     var r = await sb.from('reports').insert({ review_id: rid, reporter_id: T.user.id, reason: reason.slice(0, 200) });
-    toast(r.error ? r.error.message : 'Reported — a moderator will take a look.');
+    toast(r.error ? r.error.message : 'Reported. A moderator will check it.');
   };
   T.adminRemoveReview = async function (rid) {
     if (!confirm('Remove this review from the site?')) return;
@@ -371,7 +373,7 @@
   };
   T.renderShields = function (uid) {
     var b = T.badgesFor(uid);
-    if (!b.length) return '<p class="hint">No badges yet — the first review earns one.</p>';
+    if (!b.length) return '<p class="hint">No badges yet. Your first review earns one.</p>';
     return '<div class="shields">' + b.map(function (x) { return '<div class="shield" title="' + esc(x.label) + '">' + x.svg + '<span>' + esc(x.label) + '</span></div>'; }).join('') + '</div>';
   };
 
@@ -395,7 +397,7 @@
 
   /* ------------------------------------------------------------ broker profile "live" block (generated pages) */
   T.renderBrokerLive = async function (slug, el) {
-    try { await T.load(); } catch (e) { el.innerHTML = '<p class="hint">Live ratings unavailable right now.</p>'; return; }
+    try { await T.load(); } catch (e) { el.innerHTML = '<p class="hint">Live ratings are not loading right now.</p>'; return; }
     var b = T.brokers.find(function (x) { return x.slug === slug; });
     if (!b) { el.innerHTML = '<p class="hint">This listing is not in the live directory right now.</p>'; return; }
     var sc = T.scores[b.id], full = T.shown(sc), s = T.shownSide(sc, 'seller'), u = T.shownSide(sc, 'buyer');
@@ -404,9 +406,9 @@
     var box = function (lab, x, cls, who) { return '<div class="panel ' + (cls || '') + '"><div class="scorebox"><div class="lab">' + lab + '</div>' + (x ? '<div class="big' + (who === 'buy' ? ' gold' : '') + '">' + T.fmt(x.score) + '<small>/ 10</small></div><div class="n">' + x.count + ' review' + (x.count === 1 ? '' : 's') + (who ? ' from ' + who + 's' : ' · ' + x.conf) + '</div>' : '<div class="big" style="font-size:22px;color:var(--mut)">Not yet rated</div><div class="n">Be the first to rate ' + esc(first) + '</div>') + '</div></div>'; };
     var cmp = '';
     if (s || u) {
-      cmp = '<div class="panel section"><div class="sechead"><div><h2>How buyers and sellers see ' + esc(first) + '</h2><p class="sub">Same six parameters, rated separately by each side of the table.</p></div><div class="legend"><span><i></i>Sellers</span><span><i class="buy"></i>Buyers</span></div></div>'
+      cmp = '<div class="panel section"><div class="sechead"><div><h2>How buyers and sellers see ' + esc(first) + '</h2><p class="sub">Same six parameters. Each side rates separately.</p></div><div class="legend"><span><i></i>Sellers</span><span><i class="buy"></i>Buyers</span></div></div>'
         + PARAMS.map(function (p) { var sv = s && s.params[p[0]], bv = u && u.params[p[0]]; return '<div class="cmprow"><div class="lab">' + p[1] + '</div><div class="bars"><div class="bar"><i style="width:' + (sv ? sv * 10 : 0) + '%"></i></div><div class="bar buy"><i style="width:' + (bv ? bv * 10 : 0) + '%"></i></div></div><div class="vals"><span>' + (sv ? T.fmt(sv) : '—') + '</span><span class="b">' + (bv ? T.fmt(bv) : '—') + '</span></div></div>'; }).join('')
-        + (function () { if (!(s && u)) return '<p class="hint" style="margin-top:8px">' + (s ? 'No buyer' : 'No seller') + ' reviews yet — the comparison fills in once both sides have rated ' + esc(first) + '.</p>'; var gaps = PARAMS.filter(function (p) { return s.params[p[0]] && u.params[p[0]]; }).map(function (p) { return { l: p[1], d: s.params[p[0]] - u.params[p[0]] }; }).sort(function (a, c) { return Math.abs(c.d) - Math.abs(a.d); }); var g = gaps[0]; if (!g || Math.abs(g.d) < 0.5) return '<p class="hint" style="margin-top:8px">Buyers and sellers largely agree.</p>'; return '<div class="notice blue" style="margin-top:10px"><span><b>Biggest gap:</b> ' + (g.d > 0 ? 'sellers' : 'buyers') + ' rate ' + g.l.toLowerCase() + ' ' + T.fmt(Math.abs(g.d)) + ' points higher than ' + (g.d > 0 ? 'buyers' : 'sellers') + ' do.</span></div>'; })()
+        + (function () { if (!(s && u)) return '<p class="hint" style="margin-top:8px">' + (s ? 'No buyer' : 'No seller') + ' reviews yet. The comparison shows once both sides rate ' + esc(first) + '.</p>'; var gaps = PARAMS.filter(function (p) { return s.params[p[0]] && u.params[p[0]]; }).map(function (p) { return { l: p[1], d: s.params[p[0]] - u.params[p[0]] }; }).sort(function (a, c) { return Math.abs(c.d) - Math.abs(a.d); }); var g = gaps[0]; if (!g || Math.abs(g.d) < 0.5) return '<p class="hint" style="margin-top:8px">Buyers and sellers mostly agree.</p>'; return '<div class="notice blue" style="margin-top:10px"><span><b>Biggest gap:</b> ' + (g.d > 0 ? 'sellers' : 'buyers') + ' rate ' + g.l.toLowerCase() + ' ' + T.fmt(Math.abs(g.d)) + ' points higher than ' + (g.d > 0 ? 'buyers' : 'sellers') + ' do.</span></div>'; })()
         + '</div>';
     } else if (full) {
       cmp = '<div class="panel section"><h2>Rated parameters</h2><div class="params">' + PARAMS.filter(function (p) { return full.params[p[0]]; }).map(function (p) { return '<div class="prow"><span>' + p[1] + '</span><span class="bar"><i style="width:' + (full.params[p[0]] * 10) + '%"></i></span><b>' + T.fmt(full.params[p[0]]) + '</b></div>'; }).join('') + '</div></div>';
@@ -414,7 +416,7 @@
     var bio = b.bio ? '<div class="panel section"><h2 style="font-size:20px">About ' + esc(first) + '</h2><p style="margin-top:8px;font-size:15px;line-height:1.6;color:var(--ink2);white-space:pre-wrap">' + esc(b.bio) + '</p><p class="hint" style="margin-top:8px">Written by the broker. Reviews and scores are independent.</p></div>' : '';
     el.innerHTML = '<div class="cols3">' + box('Overall', full, 'navy') + box('Rated by sellers', s, '', 'seller') + box('Rated by buyers', u, '', 'buyer') + '</div>' + cmp + bio
       + '<div class="section"><div class="sechead"><h2>Reviews <span class="chip">' + revs.length + '</span></h2><a class="btn gold" href="/write-a-review.html?broker=' + esc(slug) + '">Write a review</a></div>'
-      + (revs.length ? revs.map(function (r) { return T.renderReview(r); }).join('') : '<p class="hint">No reviews yet. Worked with ' + esc(first) + '? Your review starts their record.</p>') + '</div>'
+      + (revs.length ? revs.map(function (r) { return T.renderReview(r); }).join('') : '<p class="hint">No reviews yet. Worked with ' + esc(first) + '? Write the first one.</p>') + '</div>'
       + '<div id="listings"></div>';
     T.renderListings(b, document.getElementById('listings'));
     var save = document.getElementById('save-list'); if (save) { await T.loadMyList(); var paint = function () { save.textContent = T.inList(b.id) ? '★ Saved to My List' : '☆ Save to My List'; }; paint(); save.onclick = async function (e) { e.preventDefault(); if (await T.toggleList(b.id)) paint(); }; }

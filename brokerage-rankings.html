@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Business Brokerage Rankings — Rated by Members & Broker Reviews | The Broker Index</title>
-<meta name="description" content="Every business brokerage we track, ranked two ways: members' own ratings of the firm, and the average client review of its brokers. Rate a brokerage you worked with.">
+<title>Business Brokerage Rankings | The Broker Index</title>
+<meta name="description" content="Every business brokerage we track, ranked two ways: member ratings of the firm and the average client review of its brokers. Rate a brokerage you worked with.">
 <link rel="canonical" href="https://ratemybusinessbroker.com/brokerage-rankings.html">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:title" content="Best business brokerages, ranked by client reviews"><meta property="og:description" content="Firm score, consistency across agents, review coverage. Filter by state."><meta property="og:url" content="https://ratemybusinessbroker.com/brokerage-rankings.html"><meta property="og:image" content="https://ratemybusinessbroker.com/og-image.png">
+<meta property="og:title" content="Business Brokerage Rankings | The Broker Index"><meta property="og:description" content="Firm score, consistency across agents, review coverage. Filter by state."><meta property="og:url" content="https://ratemybusinessbroker.com/brokerage-rankings.html"><meta property="og:image" content="https://ratemybusinessbroker.com/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/_shared.css">
@@ -20,18 +20,24 @@
   <div class="pagehead" style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap">
     <div style="max-width:720px">
       <h1 id="h1">Brokerage rankings</h1>
-      <p class="lead">Every brokerage we track, ranked two ways: by members' own ratings of the firm, and by the average review of its brokers. A firm is ranked as soon as it has a rating. <a href="/methodology.html#brokerages">How it works</a></p>
+      <p class="lead">Every brokerage we track, ranked two ways: member ratings of the firm, and the average review of its brokers. A firm is ranked once it has one rating. <a href="/methodology.html#brokerages">How it works</a></p>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
       <select class="sel" id="f-state" onchange="S.state=this.value;paint()"><option value="">All states</option></select>
       <a class="btn gold" href="/write-a-review.html?mode=firm">Rate a brokerage</a>
     </div>
   </div>
-  <div class="choice" id="sortby" style="margin-top:6px;max-width:640px">
-    <button type="button" data-v="member" onclick="setSort('member')">Member rating<small>Members rate the firm itself</small></button>
-    <button type="button" data-v="broker" onclick="setSort('broker')">Average broker review<small>All reviews of the firm's brokers</small></button>
+  <div class="sechead" style="margin-top:8px">
+    <div><p class="sub" id="cnt"></p></div>
+    <div>
+      <div class="seg" role="tablist" aria-label="Rank by">
+        <button role="tab" data-v="member" onclick="setSort('member')">Member rating</button>
+        <button role="tab" data-v="broker" onclick="setSort('broker')">Avg broker review</button>
+      </div>
+      <div class="seghelp" id="seghelp"></div>
+    </div>
   </div>
-  <div id="out" class="section" style="margin-top:14px"><div class="skel"></div></div>
+  <div class="list" id="out"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 </main>
 <div id="site-footer"></div>
 <div id="modals"></div><div class="toast" id="toast"></div>
@@ -44,23 +50,35 @@ const S = { state: TBI.qs('state') || '', sort: TBI.qs('sort') === 'broker' ? 'b
 const STATES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'Washington, D.C.',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
 
 function setSort(k){ S.sort=k; paint(); }
-function cell(v,n,unit){ return v==null ? '<span class="hint">—</span>' : `<b>${TBI.fmt(v)}</b><div class="hint">${n} ${unit}${n===1?'':'s'}</div>`; }
+const HELP = { member:'Members rate the firm itself, 1 to 5 stars.', broker:'Average of all reviews of the firm\'s brokers.' };
+function card(f, i){
+  const k=S.sort, v=f[k], n=k==='member'?f.memberCount:f.brokerCount, other=k==='member'?f.broker:f.member;
+  const ph = `<div class="avatar ph">${esc(TBI.initials(f.firm).replace(/[^A-Za-z]/g,''))}</div>`;
+  const right = v!=null
+    ? `<div class="score"><b>${TBI.fmt(v)}</b><i>/10</i></div><span class="rcount">${n} ${k==='member'?'rating':'review'}${n===1?'':'s'}</span>`
+    : `<span class="conf none">Not yet rated</span>`;
+  return `<a class="bcard" href="/${esc(f.file)}">
+    <div class="rank ${i!=null&&i<3?'top':''}">${i!=null?i+1:'·'}</div>
+    ${f.logo?`<img class="avatar logo" src="${esc(f.logo)}" alt="${esc(f.firm)} logo" loading="lazy" onerror="this.outerHTML='${ph.replace(/"/g,'&quot;')}'">`:ph}
+    <div class="bmain">
+      <div class="bname">${esc(f.firm)}</div>
+      <div class="bfirm"><span>${f.agents.length} broker${f.agents.length===1?'':'s'} listed${f.states.length?' · '+f.states.length+' state'+(f.states.length===1?'':'s'):''}</span></div>
+      <div class="bmeta"><span class="chip">${k==='member'?'Avg broker review':'Member rating'}: ${other!=null?TBI.fmt(other):'none yet'}</span></div>
+    </div>
+    <div class="bright">${right}<span class="rate" onclick="event.preventDefault();event.stopPropagation();location.href='/write-a-review.html?firm=${encodeURIComponent(f.slug||'')}'">Rate this firm →</span></div>
+  </a>`;
+}
 function paint(){
-  document.querySelectorAll('#sortby button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.sort));
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.sort));
+  $('#seghelp').textContent = HELP[S.sort];
   $('#h1').textContent = 'Brokerage rankings' + (S.state?' in '+STATES[S.state]:'');
   document.title = $('#h1').textContent + ' | The Broker Index';
   const k = S.sort, nk = k==='member' ? 'memberCount' : 'brokerCount';
-  const all = TBI.firms().filter(f=>!S.state || f.states.includes(S.state));
+  const all = TBI.firms().filter(f=>f.slug && (!S.state || f.states.includes(S.state)));
   const rated = all.filter(f=>f[k]!=null).sort((a,b)=>b[k]-a[k] || b[nk]-a[nk] || a.firm.localeCompare(b.firm));
   const unrated = all.filter(f=>f[k]==null).sort((a,b)=>b.agents.length-a.agents.length || a.firm.localeCompare(b.firm));
-  const row = (f,i) => `<tr><td class="rk">${i==null?'<span class="hint">—</span>':i+1}</td>
-    <td><a href="/${esc(f.file)}"><b>${esc(f.firm)}</b></a><div class="hint">${f.agents.length} broker${f.agents.length===1?'':'s'} listed${f.states.length?' · '+f.states.length+' state'+(f.states.length===1?'':'s'):''}</div></td>
-    <td class="r">${cell(f.member,f.memberCount,'rating')}</td>
-    <td class="r">${cell(f.broker,f.brokerCount,'review')}</td>
-    <td class="r">${f.slug?`<a class="btn line sm" href="/write-a-review.html?firm=${encodeURIComponent(f.slug)}">Rate</a>`:''}</td></tr>`;
-  $('#out').innerHTML = `<div style="overflow-x:auto"><table class="rtable"><thead><tr><th>Rank</th><th>Brokerage</th><th class="r">Member rating</th><th class="r">Avg broker review</th><th></th></tr></thead><tbody>
-    ${rated.map((f,i)=>row(f,i)).join('')}${unrated.map(f=>row(f,null)).join('')}</tbody></table></div>
-    <p class="hint" style="margin-top:10px">${all.length} brokerage${all.length===1?'':'s'}${S.state?' with brokers in '+STATES[S.state]:''} · scores out of 10 · ${rated.length ? rated.length+' ranked by '+(k==='member'?'member rating':'average broker review')+', the rest listed by size until rated' : 'none rated yet — listed by size until the first ratings come in'}. Rankings can't be bought.</p>`;
+  $('#cnt').textContent = `${all.length} brokerage${all.length===1?'':'s'}. ${rated.length?rated.length+' rated.':'None rated yet.'} Scores out of 10.`;
+  $('#out').innerHTML = all.length ? rated.map((f,i)=>card(f,i)).join('') + unrated.map(f=>card(f,null)).join('') : '<div class="empty">No brokerages here yet.</div>';
 }
 
 (async()=>{

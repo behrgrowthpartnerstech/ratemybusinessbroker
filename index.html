@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Broker Index — Business Broker Reviews &amp; Ratings by Real Buyers and Sellers</title>
-<meta name="description" content="Find and compare M&A business brokers by independent client reviews. See how sellers and buyers rate each broker on six parameters, get matched to the right broker for your sale, and share your own experience. Free, no pay-to-play.">
+<title>Business Broker Reviews | The Broker Index</title>
+<meta name="description" content="Independent reviews of M&A business brokers. Sellers and buyers rate each broker on six parameters. Compare brokers, get matched, write a review. Free. No pay-to-play.">
 <link rel="canonical" href="https://ratemybusinessbroker.com/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Broker Index">
-<meta property="og:title" content="The Broker Index — Business Broker Reviews &amp; Ratings">
-<meta property="og:description" content="Independent reviews of M&A business brokers from the buyers and sellers who worked with them. Compare brokers, get matched, write a review.">
+<meta property="og:title" content="Business Broker Reviews | The Broker Index">
+<meta property="og:description" content="Independent reviews of M&A business brokers from their buyers and sellers. Compare brokers, get matched, write a review.">
 <meta property="og:url" content="https://ratemybusinessbroker.com/">
 <meta property="og:image" content="https://ratemybusinessbroker.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -35,8 +35,8 @@
 
 <section class="dhero">
   <div class="wrap">
-    <h1>Who actually delivers when you sell your business? <em>The reviews are in.</em></h1>
-    <p>Independent ratings of M&amp;A business brokers from the buyers and sellers who worked with them. Six parameters. No pay-to-play.</p>
+    <h1>Business broker reviews <em>from their clients.</em></h1>
+    <p>Buyers and sellers rate M&amp;A business brokers on six parameters. No pay-to-play.</p>
     <div class="actions">
       <a class="btn gold" href="/write-a-review.html">Write a review</a>
       <a class="btn linelt" href="/find-my-perfect-broker.html">Find my perfect broker</a>
@@ -60,7 +60,7 @@
     <select id="f-sort" aria-label="Sort" onchange="S.sort=this.value;S.page=1;render()">
       <option value="top">Top rated</option>
       <option value="reviews">Most reviewed</option>
-      <option value="name">Name A–Z</option>
+      <option value="name">Name A-Z</option>
     </select>
     <button class="pill" id="f-verified" onclick="S.verifiedOnly=!S.verifiedOnly;S.page=1;render()">✓ Verified profiles</button>
     <span class="tcount" id="tcount"></span>
@@ -69,7 +69,7 @@
   <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:6px 0 4px">
     <div>
       <h2>Top-rated brokers</h2>
-      <p class="sub">Scores out of 10 from client reviews. Rated brokers first, then verified profiles, then everyone else.</p>
+      <p class="sub">Scores out of 10. Rated brokers first, then verified profiles, then the rest.</p>
     </div>
     <div>
       <div class="seg" role="tablist" aria-label="Whose reviews">
@@ -77,7 +77,7 @@
         <button role="tab" data-m="seller" onclick="setMode('seller')">Rated by sellers</button>
         <button role="tab" data-m="buyer" onclick="setMode('buyer')">Rated by buyers</button>
       </div>
-      <div class="seghelp" id="seghelp">Ranking uses reviews from everyone who worked with each broker.</div>
+      <div class="seghelp" id="seghelp">Ranked on all reviews.</div>
     </div>
   </div>
 
@@ -96,7 +96,7 @@
 /* ---------------- homepage ---------------- */
 const PAGE = 40;
 const S = { q:'', state:'', spec:'', sort:'top', page:1, verifiedOnly:false, mode:'overall' };
-const HELP = { overall:'Ranking uses reviews from everyone who worked with each broker.', seller:'Ranking uses only reviews from sellers who hired the broker.', buyer:'Ranking uses only reviews from buyers who bought, or tried to buy, through the broker.' };
+const HELP = { overall:'Ranked on all reviews.', seller:'Ranked on seller reviews only.', buyer:'Ranked on buyer reviews only (bought or tried to buy through the broker).' };
 let gated = false;
 
 function setMode(m){ S.mode=m; S.page=1; document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m)); document.getElementById('seghelp').textContent=HELP[m]; render(); }
@@ -119,7 +119,7 @@ function filtered(){
     (!S.verifiedOnly || b.claimed_by) &&
     (!q || (b.name+' '+b.firm+' '+b.city+' '+b.state).toLowerCase().includes(q)));
   const sc = id => TBI.modeScore(id, S.mode);
-  // Order: ranked brokers (have a score) by score → verified-but-unranked → everyone else, A–Z within each tier
+  // Order: ranked brokers (have a score) by score, then verified-but-unranked, then everyone else, A-Z within each tier
   const tier = b => { const s = sc(b.id); return s ? 0 : (b.claimed_by ? 1 : 2); };
   list.sort((a,b)=>{
     if (a.rank_pin||b.rank_pin) return (a.rank_pin||1e9)-(b.rank_pin||1e9);
@@ -166,7 +166,7 @@ function render(){
   const slice = list.slice(0, S.page*PAGE);
   if (!list.length){ $('#list').innerHTML = '<div class="empty">No brokers match. Try clearing filters.</div>'; $('#gate').innerHTML=''; return; }
   $('#list').innerHTML = slice.map(card).join('') + (list.length>slice.length?`<button class="more" onclick="S.page++;render()">Show more (${list.length-slice.length} remaining)</button>`:'');
-  $('#gate').innerHTML = gated && slice.length>=list.length ? `<div class="gate"><div><h3>You've seen ${TBI.brokers.length} of ${window._totalBrokers||'all'} brokers</h3><p>Create a free account to see every broker, keep a ranked list, and track your deal conversations.</p></div><div class="acts"><button class="btn gold" onclick="TBI.openAuth('Create a free account')">Create free account</button><button class="btn linelt" onclick="TBI.openAuth()">Sign in</button></div></div>` : '';
+  $('#gate').innerHTML = gated && slice.length>=list.length ? `<div class="gate"><div><h3>You've seen ${TBI.brokers.length} of ${window._totalBrokers||'all'} brokers</h3><p>Free account: see every broker, keep a ranked list, track deal conversations.</p></div><div class="acts"><button class="btn gold" onclick="TBI.openAuth('Create a free account')">Create free account</button><button class="btn linelt" onclick="TBI.openAuth()">Sign in</button></div></div>` : '';
 }
 
 async function stats(){
@@ -184,7 +184,7 @@ async function stats(){
   // Signed-out visitors get the first GATE brokers (the request itself is limited, not the DOM).
   gated = !TBI.user;
   try { await TBI.load({ limitBrokers: gated ? TBI.GATE : 0 }); }
-  catch(e){ TBI.$('#list').innerHTML = '<div class="empty">Could not reach the database. Please refresh in a moment.</div>'; return; }
+  catch(e){ TBI.$('#list').innerHTML = '<div class="empty">Database unreachable. Refresh in a moment.</div>'; return; }
   await TBI.loadMyList();
   buildFilters(); render();
   const mode = TBI.qs('mode'); if (['seller','buyer'].includes(mode)) setMode(mode);

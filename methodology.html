@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Our Methodology | The Broker Index — RateMyBusinessBroker.com</title>
-<meta name="description" content="Exactly how The Broker Index scores and ranks M&A business brokers: six parameters, reviewer weighting, recency decay, Bayesian shrinkage, confidence labels, and anti-gaming protections.">
+<title>Methodology | The Broker Index</title>
+<meta name="description" content="How The Broker Index scores and ranks M&A business brokers: six parameters, reviewer weighting, recency decay, Bayesian shrinkage, confidence labels and anti-gaming rules.">
 <link rel="canonical" href="https://ratemybusinessbroker.com/methodology.html">
 <link rel="icon" type="image/png" href="/favicon.png">
-<meta property="og:title" content="Our Methodology — The Broker Index">
-<meta property="og:description" content="Exactly how broker scores and rankings are computed — the same published math for every broker.">
+<meta property="og:title" content="Methodology | The Broker Index">
+<meta property="og:description" content="How broker scores and rankings are computed. The same published math for every broker.">
 <meta property="og:url" content="https://ratemybusinessbroker.com/methodology.html">
 <meta property="og:image" content="https://ratemybusinessbroker.com/favicon.png">
 <!-- Google tag (gtag.js) -->
@@ -34,70 +34,69 @@
 <article>
   <div class="crumb"><a href="/">Home</a> › Methodology</div>
   <h1>How broker scores and rankings are computed</h1>
-  <p>Every broker on The Broker Index is scored by the same published process, from the same inputs: reviews left by members who worked with them. Nothing on this page can be bought, and nothing about a specific broker changes it. Here is the whole system.</p>
+  <p>Every broker is scored by the same published process, from one input: reviews by members who worked with them. Nothing here can be bought. Nothing about a specific broker changes it.</p>
 
   <h2>The six parameters</h2>
-  <p>Reviewers rate a broker from 1 to 5 on any of six parameters they experienced first-hand (they're asked to skip ones they can't judge):</p>
+  <p>Reviewers rate a broker from 1 to 5 on any of six parameters they saw first-hand. They skip the ones they can't judge.</p>
   <ul>
-    <li><strong>Professionalism</strong> — responsive, prepared, respectful of your time and confidentiality.</li>
-    <li><strong>Transparency</strong> — honest about fees, valuation, buyer interest, and problems.</li>
-    <li><strong>Consistency</strong> — the story and the effort at closing matched the story and effort at the pitch.</li>
-    <li><strong>Collaboration</strong> — worked with you, your accountant, and your attorney, not around them.</li>
-    <li><strong>Command of the deal</strong> — ran a real process: qualified buyers, kept diligence moving, held the deal together.</li>
-    <li><strong>Quality of documentation</strong> — CIMs, recast financials, and paperwork that stood up to buyer and lender scrutiny.</li>
+    <li><strong>Professionalism.</strong> Responsive, prepared, respectful of your time and confidentiality.</li>
+    <li><strong>Transparency.</strong> Honest about fees, valuation, buyer interest and problems.</li>
+    <li><strong>Consistency.</strong> The effort at closing matched the pitch.</li>
+    <li><strong>Collaboration.</strong> Worked with you, your accountant and your attorney, not around them.</li>
+    <li><strong>Command of the deal.</strong> Ran a real process: qualified buyers, kept diligence moving, held the deal together.</li>
+    <li><strong>Quality of documentation.</strong> CIMs, recast financials and paperwork that held up to buyer and lender scrutiny.</li>
   </ul>
   <p>A review's <strong>overall score</strong> is the average of the parameters its author rated.</p>
 
   <h2>How reviews are weighted</h2>
-  <p>Not all reviews carry equal weight, and the differences are deliberate:</p>
   <ul>
-    <li><strong>Verified reviewers count roughly twice as much.</strong> Members who verify a real transaction carry a weight of 1.0; unverified members carry 0.55. Verification exists so that the scores lean hardest on people we're most confident actually did a deal.</li>
-    <li><strong>Recent experience counts more.</strong> Review weight decays with age, halving every 18 months. A broker's score reflects who they are now, not who they were in 2019 — and improvement is genuinely possible.</li>
+    <li><strong>Verified reviewers count about twice as much.</strong> Members who verify a real transaction carry a weight of 1.0. Unverified members carry 0.55.</li>
+    <li><strong>Recent reviews count more.</strong> Review weight halves every 18 months. A broker's score reflects how they work now, not in 2019, and a broker can improve it.</li>
   </ul>
 
   <h2>From reviews to a broker's displayed score</h2>
-  <p>A broker's <strong>raw score</strong> is the weighted average of their reviews' overalls. But raw averages are fragile at small sample sizes — one review would equal a perfect 5.0 — so the <strong>displayed score</strong> applies Bayesian shrinkage: it blends the broker's raw score with the site-wide average, with the blend controlled by how much total review weight the broker has accumulated. Formally: <em>displayed = (W·raw + M·prior) / (W + M)</em>, where W is the broker's total review weight, the prior is the site-wide weighted mean, and M = 2.5.</p>
-  <p>In plain English: <strong>new brokers can't rocket to #1 on one five-star review, and an established broker can't be destroyed by one angry outlier.</strong> As real evidence accumulates, the displayed score converges to the raw score.</p>
+  <p>A broker's <strong>raw score</strong> is the weighted average of their reviews' overalls. Raw averages break at small sample sizes (one review would equal a perfect 5.0), so the <strong>displayed score</strong> applies Bayesian shrinkage. It blends the raw score with the site-wide average, weighted by how much total review weight the broker has. Formula: <em>displayed = (W·raw + M·prior) / (W + M)</em>, where W is the broker's total review weight, the prior is the site-wide weighted mean, and M = 2.5.</p>
+  <p>Result: <strong>a new broker can't jump to #1 on one five-star review, and an established broker can't be sunk by one angry outlier.</strong> As reviews add up, the displayed score moves to the raw score.</p>
 
   <h2>Confidence labels</h2>
-  <p>Next to every score you'll see how much evidence stands behind it, based on total accumulated review weight: <strong>Provisional</strong> (limited evidence), <strong>Early</strong> (a developing record), and <strong>Established</strong> (a substantial record). Brokers with no reviews show "No reviews yet" and no score at all — a listing is not a rating.</p>
+  <p>Each score shows how much evidence is behind it, based on total review weight: <strong>Provisional</strong> (limited), <strong>Early</strong> (developing) and <strong>Established</strong> (substantial). Brokers with no reviews show "No reviews yet" and no score. A listing is not a rating.</p>
 
   <h2>Ranking order</h2>
-  <p>The default "Top rated" ordering sorts by displayed score, then by total evidence weight, then review count, then name. Brokers without reviews appear after rated brokers and carry no rank number.</p>
+  <p>"Top rated" sorts by displayed score, then total evidence weight, then review count, then name. Brokers without reviews come after rated brokers and get no rank number.</p>
 
   <h2 id="brokerages">Brokerage rankings</h2>
-  <p>Every brokerage with two or more listed brokers appears in the <a href="/brokerage-rankings.html">brokerage rankings</a>, which rank firms two separate ways:</p>
+  <p>Every brokerage with two or more listed brokers appears in the <a href="/brokerage-rankings.html">brokerage rankings</a>, ranked two ways:</p>
   <ul>
-    <li><strong>Member rating.</strong> Members rate the firm itself with 1–5 stars (shown out of 10), plus an optional comment. One rating per member per firm; the score is the plain average.</li>
+    <li><strong>Member rating.</strong> Members rate the firm itself with 1 to 5 stars (shown out of 10), plus an optional comment. One rating per member per firm. The score is the plain average.</li>
     <li><strong>Average broker review.</strong> The plain average of every published review of the firm's listed brokers. National networks roll up across offices, so every Transworld or Sunbelt office counts toward its brand.</li>
   </ul>
-  <p>A firm is ranked as soon as it has a rating; firms with none are listed by size below the ranked ones. Rating a firm never changes any individual broker's score.</p>
+  <p>A firm is ranked once it has a rating. Firms with none are listed by size below the ranked ones. Rating a firm never changes an individual broker's score.</p>
 
-  <h2>Anti-gaming and moderation</h2>
+  <h2 id="moderation">Anti-gaming and moderation</h2>
   <ul>
-    <li><strong>One review per broker per member</strong> — editable as your experience evolves, never stackable.</li>
-    <li><strong>Accounts are required</strong> to review, and verification (with roughly double weight) means farms of fresh anonymous accounts move rankings very little.</li>
-    <li><strong>Every review can be reported.</strong> Reports go to human moderation; reviews that are off-topic, abusive, not first-hand, or aimed at the wrong broker are removed. Removals are logged.</li>
-    <li><strong>Brokers can respond.</strong> A broker who disputes a review can flag it for moderation review; we look at whether the review reflects a first-hand client experience, not whether the broker likes it.</li>
-    <li><strong>No financial relationship affects any of the above.</strong> The Broker Index does not accept payment from brokers for listings, rankings, review removal, or anything else that touches scores.</li>
+    <li><strong>One review per broker per member.</strong> You can edit it. You can't stack them.</li>
+    <li><strong>An account is required</strong> to review. Verified reviews carry about double weight, so farms of fresh anonymous accounts barely move rankings.</li>
+    <li><strong>Every review can be reported.</strong> Reports go to human moderation. Reviews that are off-topic, abusive, not first-hand or aimed at the wrong broker are removed. Removals are logged.</li>
+    <li><strong>Brokers can respond.</strong> A broker who disputes a review can flag it for moderation. We check whether it reflects a first-hand client experience, not whether the broker likes it.</li>
+    <li><strong>No financial relationship affects any of the above.</strong> The Broker Index does not accept payment from brokers for listings, rankings, review removal or anything else that touches scores.</li>
   </ul>
 
   <h2>Directory data and corrections</h2>
-  <p>Listing details (name, firm, location, specialty, contact links) are compiled from publicly available professional directory information and member listing requests, as described on our <a href="/about.html">About page</a>. Errors happen; brokers and members can flag outdated details via the request form on the <a href="/">home page</a> and we correct them. Corrections to listing details never touch review scores.</p>
+  <p>Listing details (name, firm, location, specialty, contact links) come from publicly available professional directory information and member listing requests, as described on our <a href="/about.html">About page</a>. Brokers and members can flag outdated details through the request form on the <a href="/">home page</a> and we correct them. Corrections never touch review scores.</p>
 
   <h2>Changes to this methodology</h2>
-  <p>If the scoring system changes materially — weights, decay, shrinkage, or moderation rules — this page changes with it, and the change applies identically to every broker. The methodology you can read is always the methodology that's running.</p>
+  <p>If the scoring changes materially (weights, decay, shrinkage or moderation rules), this page changes with it, and the change applies the same way to every broker. This page always describes the system that is running.</p>
 
   <div class="cta">
     <h4>See it in action</h4>
-    <p>Open any broker's profile to see their parameter breakdown, review history, and confidence label.</p>
+    <p>Every broker profile shows the parameter breakdown, review history and confidence label.</p>
     <a href="/">Browse the directory →</a>
   </div>
 </article>
 
 <footer>
   <div class="wrap">
-    <p><a href="/">The Broker Index</a> · <a href="/about.html">About</a> · <a href="/articles.html">Articles</a> — Independent ratings and reviews of M&amp;A business brokers.</p>
+    <p><a href="/">The Broker Index</a> · <a href="/about.html">About</a> · <a href="/articles.html">Articles</a> · Independent reviews of M&amp;A business brokers.</p>
   </div>
 </footer>
 </body>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My List &amp; Account | The Broker Index</title>
-<meta name="description" content="Your ranked list of business brokers, your public reviewer profile, and a private tracker of your broker conversations and deal funnel.">
+<meta name="description" content="Your ranked list of business brokers, your public reviewer profile and a private tracker of your broker conversations and deal funnel.">
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://ratemybusinessbroker.com/account.html">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -39,7 +39,7 @@ function profileCard(){
       <div style="min-width:0"><h2 style="font-size:22px">${esc(P.username||'Member')}${P.tier==='verified'?' <span class="vbadge">Verified</span>':''}</h2>
       <p class="sub">${esc(P.headline||'')}${P.location?' · '+esc(P.location):''}</p></div></div>
     ${labels?`<div class="bmeta" style="margin-top:12px">${labels}</div>`:''}
-    ${P.bio?`<p style="margin-top:12px;font-size:14.5px;line-height:1.55;color:var(--ink2)">${esc(P.bio)}</p>`:(own?'<p class="hint" style="margin-top:12px">Add a line about who you are and what you’re looking for — brokers and other members see it.</p>':'')}
+    ${P.bio?`<p style="margin-top:12px;font-size:14.5px;line-height:1.55;color:var(--ink2)">${esc(P.bio)}</p>`:(own?'<p class="hint" style="margin-top:12px">Add a line about who you are and what you’re looking for. Brokers and other members see it.</p>':'')}
     <div class="cols3" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)">
       <div><b class="serif" style="font-size:24px">${P.acquisitions||0}</b><div class="hint">Acquisitions</div></div>
       <div><b class="serif" style="font-size:24px">${myRevs.length}</b><div class="hint">Reviews written</div></div>
@@ -60,9 +60,9 @@ function listPanel(){
     <div class="sc">${sc?`<b>${TBI.fmt(sc.score)}</b><span>${sc.count} reviews</span>`:'<span>no score yet</span>'}</div>
     ${own?`<button class="x" title="Remove" onclick="TBI.toggleList('${x.broker_id}').then(()=>{list=TBI.myList;paint()})">✕</button>`:''}
   </div>`; }).join('');
-  return `<div class="panel"><div class="sechead"><div><h2>${own?'My List':esc(P.username)+'’s list'}</h2><p class="sub">${own?'Ranked in your order. Use the arrows to reorder; notes are private to you.':'Ranked by '+esc(P.username)+'.'}</p></div>
+  return `<div class="panel"><div class="sechead"><div><h2>${own?'My List':esc(P.username)+'’s list'}</h2><p class="sub">${own?'Your order. Use the arrows to reorder. Notes are private.':'Ranked by '+esc(P.username)+'.'}</p></div>
     ${own?`<div class="seg"><button class="${P.list_public?'on':''}" onclick="setPublic(true)">Public</button><button class="${!P.list_public?'on':''}" onclick="setPublic(false)">Private</button></div>`:''}</div>
-    ${rows?`<div class="rlist">${rows}</div>`:`<p class="hint">${own?'Nothing saved yet. Tap ★ on any broker to add them here.':'No public list.'}</p>`}
+    ${rows?`<div class="rlist">${rows}</div>`:`<p class="hint">${own?'Nothing saved. Tap ★ on any broker to add them.':'No public list.'}</p>`}
     ${own?'<div style="margin-top:14px"><a class="btn line sm" href="/">Browse brokers</a></div>':''}
   </div>`;
 }
@@ -77,14 +77,14 @@ function dashPanel(){
   const n = (xs,k)=>xs.filter(x=>x.kind===k).length;
   const uniq = xs=>new Set(xs.filter(x=>x.kind==='contacted').map(x=>x.broker_id)).size;
   const delta = (a,b,unit)=>{ const d=a-b; return `<small class="${d>0?'up':d<0?'down':''}">${d>0?'+':''}${d}${unit||''} vs prior year</small>`; };
-  // responsiveness: for each broker, first 'contacted' → first 'replied'
+  // responsiveness: for each broker, first 'contacted' to first 'replied'
   const byB = {}; inter.forEach(x=>{ if(!x.broker_id) return; (byB[x.broker_id]=byB[x.broker_id]||[]).push(x); });
   const resp = Object.keys(byB).map(id=>{ const xs=byB[id].sort((a,b)=>new Date(a.happened_at)-new Date(b.happened_at)); const c=xs.find(x=>x.kind==='contacted'), r=xs.find(x=>x.kind==='replied'&&(!c||new Date(x.happened_at)>=new Date(c.happened_at))); return { id, days: c&&r ? Math.round((new Date(r.happened_at)-new Date(c.happened_at))/864e5) : null, contacted:!!c }; }).filter(x=>x.contacted);
   const replied = resp.filter(x=>x.days!=null), avg = replied.length ? (replied.reduce((a,x)=>a+x.days,0)/replied.length).toFixed(1) : null;
   const active = new Set(inter.filter(x=>['cim','loi'].includes(x.kind)).map(x=>x.broker_id)).size - new Set(inter.filter(x=>['closed','passed'].includes(x.kind)).map(x=>x.broker_id)).size;
   const funnel = [['Brokers contacted',uniq(cur)],['Replies',n(cur,'replied')],['CIMs received',n(cur,'cim')],['LOIs submitted',n(cur,'loi')],['Closed',n(cur,'closed')]];
   const max = Math.max(1,...funnel.map(f=>f[1]));
-  return `<div class="panel"><div class="sechead"><div><h2>Your deal activity</h2><p class="sub">Private to you. Log each step as it happens; the numbers build over time.</p></div><button class="btn line sm" onclick="logForm()">＋ Log an interaction</button></div>
+  return `<div class="panel"><div class="sechead"><div><h2>Your deal activity</h2><p class="sub">Private. Log each step as it happens.</p></div><button class="btn line sm" onclick="logForm()">＋ Log an interaction</button></div>
     ${inter.length?`<div class="kpis">
       <div class="kpi"><span>Brokers contacted</span><b>${uniq(cur)}</b>${delta(uniq(cur),uniq(prev))}</div>
       <div class="kpi"><span>Active conversations</span><b>${Math.max(0,active)}</b><small>${n(inter,'loi')} LOI${n(inter,'loi')===1?'':'s'} all time</small></div>
@@ -95,15 +95,15 @@ function dashPanel(){
       <div><h3 style="font-size:15px;font-family:Inter;margin-bottom:8px">Your funnel, last 12 months</h3><div class="funnel">${funnel.map(f=>`<div class="fr"><span>${f[0]}</span><span class="bar"><i style="width:${f[1]/max*100}%"></i></span><b>${f[1]}</b></div>`).join('')}</div></div>
       <div><h3 style="font-size:15px;font-family:Inter;margin-bottom:8px">Broker responsiveness to you</h3>${resp.length?resp.sort((a,b)=>(a.days==null)-(b.days==null)||a.days-b.days).slice(0,6).map(x=>{const b=bname(x.id);return `<div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line2)"><span><b>${esc(b.name)}</b> <span class="hint">${esc(b.firm)}</span></span><b>${x.days!=null?x.days+' d':'no reply'}</b></div>`;}).join(''):'<p class="hint">Log a "contacted" and a "replied" for a broker to see reply times.</p>'}</div>
     </div>
-    <details style="margin-top:14px"><summary class="hint" style="cursor:pointer">All logged interactions (${inter.length})</summary>${inter.slice().sort((a,b)=>new Date(b.happened_at)-new Date(a.happened_at)).map(x=>`<div style="display:flex;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line2)"><span style="color:var(--mut);width:90px">${x.happened_at}</span><span style="flex:1"><b>${KINDS[x.kind]}</b> · ${esc(bname(x.broker_id).name)}${x.note?' — '+esc(x.note):''}</span><button class="lnk" style="color:var(--red)" onclick="delInter('${x.id}')">delete</button></div>`).join('')}</details>`
-    : `<p class="hint">Nothing logged yet. Start with the brokers you’ve contacted — reply times, CIMs, LOIs and closes build into a picture of your process over time.</p>`}
+    <details style="margin-top:14px"><summary class="hint" style="cursor:pointer">All logged interactions (${inter.length})</summary>${inter.slice().sort((a,b)=>new Date(b.happened_at)-new Date(a.happened_at)).map(x=>`<div style="display:flex;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line2)"><span style="color:var(--mut);width:90px">${x.happened_at}</span><span style="flex:1"><b>${KINDS[x.kind]}</b> · ${esc(bname(x.broker_id).name)}${x.note?': '+esc(x.note):''}</span><button class="lnk" style="color:var(--red)" onclick="delInter('${x.id}')">delete</button></div>`).join('')}</details>`
+    : `<p class="hint">Nothing logged yet. Start with the brokers you’ve contacted. Reply times, CIMs, LOIs and closes add up over time.</p>`}
   </div>`;
 }
 function logForm(){
   TBI.modal(`<div class="mhead"><h3>Log an interaction</h3><button class="x" onclick="TBI.closeModal()">✕</button></div><div class="mbody">
     <label class="fl" for="li-kind" style="margin-top:0">What happened</label><select class="fi" id="li-kind">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
     <label class="fl" for="li-b">Broker</label><select class="fi" id="li-b"><option value="">Choose…</option>${[...list.map(x=>x.broker_id), ...inter.map(x=>x.broker_id)].filter((v,i,a)=>v&&a.indexOf(v)===i).map(id=>`<option value="${id}">${esc(bname(id).name)} · ${esc(bname(id).firm)}</option>`).join('')}</select>
-    <div class="hint">Only brokers on your list or already logged appear here — save a broker to My List first to add a new one.</div>
+    <div class="hint">Only brokers on your list or already logged appear here. To add a new one, save it to My List first.</div>
     <label class="fl" for="li-date">Date</label><input class="fi" id="li-date" type="date" value="${new Date().toISOString().slice(0,10)}">
     <label class="fl" for="li-note">Note (optional)</label><input class="fi" id="li-note" maxlength="200">
     <div class="msg" id="li-msg"></div><div style="margin-top:14px"><button class="btn navy wide" onclick="saveInter()">Save</button></div></div>`, true);
@@ -135,7 +135,7 @@ function editProfile(){
       <div><label class="fl" for="ep-loc">Location</label><input class="fi" id="ep-loc" maxlength="80" value="${esc(P.location||'')}"></div></div>
     <label class="fl" for="ep-ind">Industries of interest</label><input class="fi" id="ep-ind" maxlength="200" value="${esc(P.industries||'')}">
     <div class="msg" id="ep-msg"></div><div style="margin-top:16px"><button class="btn navy wide" onclick="saveProfile()">Save</button></div>
-    ${P.tier!=='verified'?`<p class="hint" style="margin-top:12px">Want the Verified badge? <button class="lnk" style="color:var(--gold)" onclick="requestVerify()">Request verification</button> — an admin confirms a real transaction; verified reviews carry ~2× weight.</p>`:''}
+    ${P.tier!=='verified'?`<p class="hint" style="margin-top:12px">Want the Verified badge? <button class="lnk" style="color:var(--gold)" onclick="requestVerify()">Request verification</button>. An admin confirms a real transaction. Verified reviews carry ~2× weight.</p>`:''}
   </div>`);
 }
 async function saveProfile(){
@@ -154,7 +154,7 @@ function paint(){
   $('#main').innerHTML = `<div class="cols2b">
     <div>${profileCard()}${own?'<div style="margin-top:16px">'+notifPanel()+'</div>':''}</div>
     <div>${listPanel()}${own?'<div style="margin-top:16px">'+dashPanel()+'</div>':''}<div style="margin-top:16px">${reviewsPanel()}</div></div></div>`;
-  document.title = (own?'My List & Account':esc(P.username)+' — Reviewer profile') + ' | The Broker Index';
+  document.title = (own?'My List & Account':esc(P.username)+' reviewer profile') + ' | The Broker Index';
 }
 
 (async()=>{
@@ -166,7 +166,7 @@ function paint(){
     if (!r.data){ $('#main').innerHTML='<div class="empty">No member with that username.</div>'; return; }
     P = r.data; own = TBI.user && TBI.user.id===P.id;
   } else {
-    if (!TBI.user){ $('#main').innerHTML=`<div class="panel" style="max-width:520px;margin:30px auto;text-align:center"><h2>Your list, your profile, your deal tracker</h2><p class="sub" style="margin:10px 0 18px">Sign in to keep a ranked list of brokers, publish reviews under your username, and track your conversations privately.</p><button class="btn gold" onclick="TBI.openAuth()">Sign in or create a free account</button></div>`; TBI.onAuth(u=>{ if(u) location.reload(); }); return; }
+    if (!TBI.user){ $('#main').innerHTML=`<div class="panel" style="max-width:520px;margin:30px auto;text-align:center"><h2>Your list, your profile, your deal tracker</h2><p class="sub" style="margin:10px 0 18px">Sign in to keep a ranked list of brokers, publish reviews under your username and track your conversations privately.</p><button class="btn gold" onclick="TBI.openAuth()">Sign in or create a free account</button></div>`; TBI.onAuth(u=>{ if(u) location.reload(); }); return; }
     const r = await TBI.sb.from('profiles').select('*').eq('id',TBI.user.id).single(); P = r.data || TBI.me; own = true;
   }
   if (own){

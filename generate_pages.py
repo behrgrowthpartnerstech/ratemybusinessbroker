@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-The Broker Index — page generator (Sept 2026 UX round).
+The Broker Index: page generator (Sept 2026 UX round).
 Generates: broker-<slug>.html (one per broker), business-brokers-in-<state>.html,
 business-brokers-by-state.html, and sitemap.xml. All files land flat in the repo root.
 
@@ -39,7 +39,7 @@ def city_slug(name): return re.sub(r'(^-|-$)', '', re.sub(r'[^a-z0-9]+', '-', na
 # States whose regulators require a real estate license to broker business sales
 # (businessbrokeragepress.com/industry-resources/state-licensing/, checked Nov 2026).
 RE_LICENSE_STATES = {'AK','AZ','CA','CO','FL','GA','ID','MN','NE','NV','OR','SD','UT','WA','WI','WY'}
-CITY_PAGE_MIN = 3      # a city gets its own page at this many listed brokers (GSC 11/29: city queries rank 7–30, states 60–90)
+CITY_PAGE_MIN = 3      # a city gets its own page at this many listed brokers (GSC 11/29: city queries rank 7 to 30, states 60 to 90)
 PEER_LINKS_MAX = 8     # max "other brokers at this firm / in this city" links on a broker page
 FIRM_PAGE_MIN = 2      # a firm (national brand or local brokerage) gets a reviews page at this many listed brokers
 FIRM_PAGE = {}         # firm key -> (fname, display name); filled in main() before broker pages render
@@ -88,33 +88,33 @@ def license_blurb(st):
     """(short_html, faq_answer_text) describing broker licensing in this state."""
     name = STATES[st]
     src = '<a href="https://businessbrokeragepress.com/industry-resources/state-licensing/" target="_blank" rel="noopener">Business Brokerage Press state-licensing summary</a>'
-    caveat = ' Licensing rules change — confirm with the state regulator before relying on this.'
+    caveat = ' Rules change. Check with the state regulator.'
     if st == 'NV':
-        txt = (f'Yes — Nevada is the strictest state in the country on this. Brokering business sales in Nevada requires a real estate license <em>plus</em> a separate business-broker permit from the Nevada Real Estate Division. '
-               f'A candidate who can\'t name both credentials is worth a second look. Source: {src}.{caveat}')
-        ans = 'Yes. Nevada requires a real estate license plus a separate business-broker permit from the Nevada Real Estate Division — the strictest regime in the country.'
+        txt = (f'Yes. Nevada requires a real estate license <em>plus</em> a separate business-broker permit from the Nevada Real Estate Division. '
+               f'It is the strictest state. Ask to see both. Source: {src}.{caveat}')
+        ans = 'Yes. Nevada requires a real estate license plus a separate business-broker permit from the Nevada Real Estate Division. It is the strictest state.'
     elif st in RE_LICENSE_STATES:
-        txt = (f'Yes — {name} is one of roughly 17 states that require a <strong>real estate license</strong> to broker business sales, per the {src}. '
-               f'For good {name} brokers the license is routine paperwork, but it\'s a fair first screening question: a full-time broker operating here without one is a red flag.{caveat}')
-        ans = f'Yes. {name} is one of roughly 17 states that require a real estate license to broker business sales. Ask any {name} broker for their license number before engaging them.'
+        txt = (f'Yes. {name} is one of about 17 states that require a <strong>real estate license</strong> to broker business sales. Source: {src}. '
+               f'Ask for the license number. A full-time broker here without one is a red flag.{caveat}')
+        ans = f'Yes. {name} is one of about 17 states that require a real estate license to broker business sales. Ask for the license number before you sign.'
     elif st == 'IL':
-        txt = (f'Illinois takes its own approach: instead of a real estate license, business brokers must <strong>register with the Illinois Secretary of State</strong> under the state\'s Business Brokers Act. '
-               f'Ask any Illinois broker about their registration. Source: {src}.{caveat}')
-        ans = 'Illinois requires business brokers to register with the Illinois Secretary of State under the Business Brokers Act, rather than hold a real estate license.'
+        txt = (f'Business brokers in Illinois must <strong>register with the Illinois Secretary of State</strong> under the Business Brokers Act. No real estate license is needed. '
+               f'Ask for the registration. Source: {src}.{caveat}')
+        ans = 'Illinois requires business brokers to register with the Illinois Secretary of State under the Business Brokers Act. No real estate license is needed.'
     elif st == 'MI':
-        txt = (f'No — Michigan once required a real estate license for business brokerage, but that requirement was nullified in court, per the {src}. '
-               f'With no license gate, vetting falls entirely on you: credentials like the CBI, verifiable closed deals, and independent client reviews do the work a license would.{caveat}')
-        ans = 'No. Michigan\'s former real-estate-license requirement for business brokers was nullified in court, so vetting falls on credentials, track record and independent reviews.'
+        txt = (f'No. Michigan used to require a real estate license, but a court nullified that rule. Source: {src}. '
+               f'Check credentials like the CBI, closed deals you can verify, and client reviews.{caveat}')
+        ans = 'No. Michigan\'s old real estate license rule for business brokers was nullified in court. Check credentials, closed deals and client reviews.'
     else:
-        txt = (f'No — {name} has no business-broker license. Anyone can print the title on a business card, per the {src}. '
-               f'That makes vetting entirely your job: look for credentials like the CBI, references from closed deals, and independent client reviews — the things a license would otherwise partially screen for.{caveat}')
-        ans = f'No. {name} has no specific license requirement for business brokers, so vet candidates on credentials (like the CBI), verifiable closed deals, and independent client reviews.'
+        txt = (f'No. {name} has no business-broker license. Anyone can call themselves a broker. Source: {src}. '
+               f'Check credentials like the CBI, get references from closed deals, and read client reviews.{caveat}')
+        ans = f'No. {name} has no license requirement for business brokers. Check credentials (like the CBI), closed deals you can verify, and client reviews.'
     return txt, ans
 
 def guides_panel(where):
     return f'''
   <div class="panel" style="margin-top:34px">
-    <b>Guides worth reading before you hire{(' in ' + where) if where else ''}</b>
+    <b>Read before you hire{(' in ' + where) if where else ''}</b>
     <p class="sub" style="margin-top:8px;line-height:1.9">
       <a href="/questions-to-ask-a-business-broker.html">8 questions to ask a business broker</a> &nbsp;·&nbsp;
       <a href="/business-broker-listing-agreement-red-flags.html">Listing-agreement red flags</a> &nbsp;·&nbsp;
@@ -239,18 +239,17 @@ def gen_broker_page(b, n_state, ctx=None):
 
     firm_ok = firm and firm not in ('Independent', '—')
     contact = 'Phone, Website & Reviews' if (b['phone'] and b['website']) else ('Phone & Reviews' if b['phone'] else ('Website & Reviews' if b['website'] else 'Contact & Reviews'))
-    title = f"{name}{', ' + firm if firm_ok else ''} — {contact}{' | ' + loc if loc else ''}"
+    title = f"{name}{', ' + firm if firm_ok else ''}: {contact}{' | ' + loc if loc else ''}"
     # keep under ~70 chars: drop location, then firm, then location again from the short form
-    for cand in (f"{name}{', ' + firm if firm_ok else ''} — {contact}",
-                 f"{name} — Business Broker {contact}{' | ' + loc if loc else ''}",
-                 f"{name} — {contact}{' | ' + loc if loc else ''}",
-                 f"{name} — {contact}"):
+    for cand in (f"{name}{', ' + firm if firm_ok else ''}: {contact}",
+                 f"{name}, Business Broker: {contact}{' | ' + loc if loc else ''}",
+                 f"{name}: {contact}{' | ' + loc if loc else ''}",
+                 f"{name}: {contact}"):
         if len(title) <= 78: break
         title = cand
-    desc = (f"{name}{', ' + firm if firm_ok else ''}" + (f" — business broker in {loc_long}" if loc_long else ' — business broker') + '.'
-            + (f" Phone: {b['phone']}." if b['phone'] else '') + (' Website and' if b['website'] else '')
-            + f" independent client reviews from sellers and buyers" + (f"; focus on {spec}" if spec else '') + f". Worked with {first}? Rate them.")
-    desc = desc.replace('. independent', '. Independent')
+    desc = (f"{name}{', ' + firm if firm_ok else ''}" + (f", business broker in {loc_long}" if loc_long else ', business broker') + '.'
+            + (f" Phone: {b['phone']}." if b['phone'] else '') + (f" Focus: {spec}." if spec else '')
+            + (' Website and reviews' if b['website'] else ' Reviews') + f" from the sellers and buyers who worked with {first}.")
 
     person = {"@context":"https://schema.org","@type":"Person","name":name,"jobTitle":"Business Broker",
               "url":f"{SITE}/{fname}","description":desc}
@@ -287,17 +286,17 @@ def gen_broker_page(b, n_state, ctx=None):
     if b['linkedin']: plinks.append(f'<a href="{esc(b["linkedin"])}" target="_blank" rel="noopener nofollow">LinkedIn</a>')
     if b['phone']: plinks.append(f'<a href="tel:{esc(re.sub(r"[^0-9+]","",b["phone"]))}">{esc(b["phone"])}</a>')
     verified = ' <span class="vpill" title="This broker has claimed and verified their profile">✓ Verified</span>' if b['claimed_by'] else ''
-    state_link = (f' They are one of <a href="/business-brokers-in-{state_slug(st_name)}.html">{n_state} business brokers listed in {st_name}</a> on The Broker Index.' if st_name else '')
-    spec_sent = f' Their listed focus areas include {esc(spec)}.' if spec else ''
+    state_link = (f' One of <a href="/business-brokers-in-{state_slug(st_name)}.html">{n_state} business brokers listed in {st_name}</a>.' if st_name else '')
+    spec_sent = f' Focus: {esc(spec)}.' if spec else ''
     firm_sent = f' with {esc(firm)}' if firm and firm != 'Independent' else (' operating independently' if firm == 'Independent' else '')
     review_url = f'/write-a-review.html?broker={b["slug"]}'
     revs = sorted(REVIEWS_BY.get(b['id'], []), key=lambda r: r.get('created_at',''), reverse=True)
     static_live, agg_ld = static_reviews_block(b, revs, first, review_url)
     claim_html = '' if b['claimed_by'] else (
         '<div class="claimbox"><h3>Are you ' + esc(name) + '?</h3>'
-        '<p><a href="/claim.html?broker=' + b['slug'] + '"><b>Claim this profile</b></a> — free — to confirm your details, upload your own headshot and logo, show a Verified mark, '
-        'and get a monthly report of how clients rate you. Claiming never changes reviews or scores. Then share this page with past clients '
-        '— all of them, not just the happy ones.</p></div>')
+        '<p><a href="/claim.html?broker=' + b['slug'] + '"><b>Claim this profile</b></a>. It\'s free. Confirm your details, add your own headshot and logo, get a Verified mark '
+        'and a monthly report of how clients rate you. Claiming does not change reviews or scores. Then send this page to all your past clients, '
+        'including the unhappy ones.</p></div>')
 
     body = f'''
 <main class="wide app">
@@ -321,8 +320,8 @@ def gen_broker_page(b, n_state, ctx=None):
 
   <div class="panel section">
     <h2 style="font-size:20px">About this listing</h2>
-    <p style="margin-top:8px;font-size:15px;line-height:1.6;color:var(--ink2)">{esc(name)} is a business broker{firm_sent}{' based in ' + esc(loc_long) if loc_long else ''}.{spec_sent}{state_link} Clients who have worked with {esc(first)} rate the experience on six parameters — professionalism, transparency, consistency, collaboration, command of the deal, and quality of documentation — separately as buyers and as sellers, under our <a href="/methodology.html">published methodology</a>. Listings are free, rankings cannot be bought, and every review is screened before publication.</p>
-    <p style="margin-top:10px;font-size:14px;color:var(--ink2)">Choosing a broker? <a href="/find-my-perfect-broker.html">Get matched</a> on location, industry and what matters to you; price your business first with the <a href="/business-valuation-calculator.html">valuation calculator</a>; and run any candidate past <a href="/can-i-trust-my-ma-broker.html">the 12 red flags</a> before signing an exclusive listing. Before the first meeting, read <a href="/questions-to-ask-a-business-broker.html">the eight questions worth asking any broker</a>, <a href="/how-business-brokers-get-paid.html">how broker fees actually work</a>, and <a href="/business-broker-listing-agreement-red-flags.html">the listing-agreement clauses to catch before you sign</a> — three short reads that can save a five-figure mistake.</p>
+    <p style="margin-top:8px;font-size:15px;line-height:1.6;color:var(--ink2)">{esc(name)} is a business broker{firm_sent}{' based in ' + esc(loc_long) if loc_long else ''}.{spec_sent}{state_link} Clients rate {esc(first)} on professionalism, transparency, consistency, collaboration, command of the deal and quality of documentation. Buyers and sellers are scored separately (<a href="/methodology.html">methodology</a>). Listings are free. Rankings can't be bought. Every review is screened before it goes live.</p>
+    <p style="margin-top:10px;font-size:14px;color:var(--ink2)"><a href="/find-my-perfect-broker.html">Get matched</a> to a broker by location and industry. Price your business with the <a href="/business-valuation-calculator.html">valuation calculator</a>. Check any candidate against <a href="/can-i-trust-my-ma-broker.html">the 12 red flags</a> before you sign an exclusive listing. Before the first meeting, read <a href="/questions-to-ask-a-business-broker.html">8 questions to ask a broker</a>, <a href="/how-business-brokers-get-paid.html">how broker fees work</a> and <a href="/business-broker-listing-agreement-red-flags.html">listing-agreement red flags</a>.</p>
   </div>
 
   {peer_links_html(b, ctx)}
@@ -332,8 +331,8 @@ def gen_broker_page(b, n_state, ctx=None):
   {badge_html(b, first)}
 
   <div class="cta">
-    <h4>Worked with {esc(first)}? Rate the experience</h4>
-    <p>Three minutes, six parameters, screened for authenticity. Good or bad, your review is what makes broker quality visible to the next owner.</p>
+    <h4>Worked with {esc(first)}? Rate them</h4>
+    <p>It takes three minutes. Every review is screened. Good or bad, it helps the next owner pick a broker.</p>
     <a href="{review_url}">Write a review →</a>
   </div>
 </main>
@@ -356,7 +355,7 @@ def badge_html(b, first):
         <input readonly value="{esc(rlink)}" onclick="this.select()" style="width:100%;margin-top:8px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px">
         <button type="button" class="btn sm line" style="margin-top:8px" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.previousElementSibling.value);this.textContent='Copied ✓'">Copy link</button></div>
       <div><b>2 · Add the badge to your website</b>
-        <p class="sub" style="margin-top:6px">Shows clients you're independently rated and sends them straight to your reviews. Paste this into your site's HTML:</p>
+        <p class="sub" style="margin-top:6px">Links clients straight to your reviews. Paste this into your site's HTML:</p>
         <a href="{page}"><img src="/badge-rated.svg" alt="Rated on The Broker Index" width="220" height="64" style="margin-top:8px"></a>
         <textarea readonly onclick="this.select()" rows="3" style="width:100%;margin-top:8px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:12px/1.4 ui-monospace,monospace">{esc(snippet)}</textarea>
         <button type="button" class="btn sm line" style="margin-top:8px" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.previousElementSibling.value);this.textContent='Copied ✓'">Copy code</button></div>
@@ -397,7 +396,7 @@ def static_reviews_block(b, revs, first, review_url):
     ov = [x for x in (overall(r) for r in revs) if x is not None]
     if not ov:
         return (f'<div class="panel"><div class="scorebox"><div class="lab">Overall</div><div class="big" style="font-size:22px;color:var(--mut)">Not yet rated</div><div class="n">Be the first to rate {esc(first)}</div></div></div>'
-                f'<div class="section"><div class="sechead"><h2>Reviews <span class="chip">0</span></h2><a class="btn gold" href="{review_url}">Write a review</a></div><p class="hint">No reviews yet. Worked with {esc(first)}? Your review starts their record.</p></div>', None)
+                f'<div class="section"><div class="sechead"><h2>Reviews <span class="chip">0</span></h2><a class="btn gold" href="{review_url}">Write a review</a></div><p class="hint">No reviews yet. Worked with {esc(first)}? Write the first one.</p></div>', None)
     avg = sum(ov) / len(ov)
     def side_avg(side):
         xs = [overall(r) for r in revs if r.get('side') == side]; xs = [x for x in xs if x is not None]
@@ -464,10 +463,10 @@ def state_glance_html(st, brokers, city_links=None):
     claimed = sum(1 for b in brokers if b['claimed_by'])
     def city_li(c, k):
         f = city_page.get(c.lower())
-        return f'<li>{f'<a href="/{f}">{esc(c)}</a>' if f else esc(c)} — {k}</li>'
+        return f'<li>{f'<a href="/{f}">{esc(c)}</a>' if f else esc(c)} ({k})</li>'
     def firm_li(f, k):
         br = brand_of(f)
-        return f'<li>{esc(f)} — {k}</li>'
+        return f'<li>{esc(f)} ({k})</li>'
     top_c = ''.join(city_li(c, k) for c, k in cities.most_common(6))
     top_f = ''.join(firm_li(f, k) for f, k in firms.most_common(5) if k > 1)
     top_s = ', '.join(f'{esc(s)} ({k})' for s, k in specs.most_common(5))
@@ -480,10 +479,10 @@ def state_glance_html(st, brokers, city_links=None):
     lists = ''
     if top_c: lists += f'<div><b>Where {name} brokers are based</b><ul style="margin-top:6px;padding-left:18px;line-height:1.8;font-size:14.5px">{top_c}</ul></div>'
     if top_f: lists += f'<div><b>Firms with the most brokers listed</b><ul style="margin-top:6px;padding-left:18px;line-height:1.8;font-size:14.5px">{top_f}</ul></div>'
-    spec_p = (f'<p style="max-width:720px;font-size:14.5px;margin-top:14px"><b>Most common listed specialties in {name}:</b> {top_s}. '
-              f'If your business is in a niche, <a href="/industry-specific-business-broker.html">a broker who knows your industry</a> can be worth a higher multiple.</p>') if top_s else ''
-    indep_p = (f'<p style="max-width:720px;font-size:14.5px"><b>{indep} of {n}</b> {name} brokers listed here work independently or at a single-broker firm; '
-               f'the rest belong to multi-broker firms or national networks. Neither is better by default — <a href="/business-broker-vs-ma-advisor.html">fit and deal size matter more</a>.</p>') if n >= 3 else ''
+    spec_p = (f'<p style="max-width:720px;font-size:14.5px;margin-top:14px"><b>Top specialties in {name}:</b> {top_s}. '
+              f'In a niche, <a href="/industry-specific-business-broker.html">a broker who knows your industry</a> can get a higher multiple.</p>') if top_s else ''
+    indep_p = (f'<p style="max-width:720px;font-size:14.5px"><b>{indep} of {n}</b> {name} brokers here work alone or at a one-broker firm. '
+               f'The rest are at multi-broker firms or national networks. Neither is better by default. Pick on <a href="/business-broker-vs-ma-advisor.html">fit and deal size</a>.</p>') if n >= 3 else ''
     return f'''
   <h2 style="margin-top:30px">{name} business brokers at a glance</h2>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px">{tiles}</div>
@@ -507,22 +506,22 @@ def gen_state_page(st, brokers, city_links=None):
     firms = collections.Counter(b['firm'] for b in brokers if b['firm'])
     topfirms = [f for f, c in firms.most_common(3) if c > 1]
     plural = 'broker' if n == 1 else 'brokers'
-    city_txt = (f", with listings concentrated in {', '.join(topcities[:-1])} and {topcities[-1]}" if len(topcities) > 1
+    city_txt = (f", mostly in {', '.join(topcities[:-1])} and {topcities[-1]}" if len(topcities) > 1
                 else (f", based in {topcities[0]}" if topcities else ''))
-    firm_txt = f" National networks like {' and '.join(topfirms[:2])} are represented alongside independent firms." if topfirms else ''
-    title = f'Business Brokers in {name} ({n} Listed) — Reviews & Ratings | The Broker Index'
-    desc = f'Compare {n} business {plural} in {name} by independent client reviews: how sellers and buyers rated each one, firms, specialties and contact links. Get matched to the right {name} broker for your sale.'
+    firm_txt = f" Biggest firms here: {' and '.join(topfirms[:2])}." if topfirms else ''
+    title = f'Business Brokers in {name} ({n} Listed, Client Reviews) | The Broker Index'
+    desc = f'{n} business {plural} in {name}, rated by the sellers and buyers who worked with them. Firms, specialties and contact links. Free to browse.'
     itemlist = {"@context":"https://schema.org","@type":"ItemList","name":f"Business Brokers in {name}","numberOfItems":n,
         "itemListElement":[{"@type":"ListItem","position":i+1,"name":b['name'],"url":f"{SITE}/{broker_fname(b)}"} for i, b in enumerate(brokers)]}
+    q1 = f"How many business brokers are there in {name}?"
+    a1 = f"The Broker Index lists {n} M&A business {plural} in {name}, from public directory data. Each one gets client ratings as reviews come in."
+    q2 = f"How do I check a business broker's reputation in {name}?"
+    a2 = "Look the broker up on The Broker Index. Ratings cover six parameters, split by buyers and sellers. Then check their license if your state requires one, ask for references from closed deals, and ask how long they've worked in your industry."
+    q3 = f"How much do business brokers charge in {name}?"
+    a3 = "About the same as everywhere in the US. Main-street businesses under $2M pay a success fee of about 8 to 12% (10% is most common). Larger deals use tiered Double Lehman formulas. Minimum fees of $10,000 to $25,000 are common."
+    q4 = f"Do business brokers need a license in {name}?"
     faq = {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-        {"@type":"Question","name":f"How many business brokers are there in {name}?",
-         "acceptedAnswer":{"@type":"Answer","text":f"The Broker Index currently lists {n} M&A business {plural} operating in {name}, compiled from public professional directory data. Each listing carries independent client ratings once reviews are submitted."}},
-        {"@type":"Question","name":f"How do I check a business broker's reputation in {name}?",
-         "acceptedAnswer":{"@type":"Answer","text":"Search the broker on The Broker Index to see client ratings across six parameters, split by whether the reviewer was a buyer or a seller, then verify their license if your state requires one, ask for references from closed deals, and check how long they've been brokering in your industry."}},
-        {"@type":"Question","name":f"How much do business brokers charge in {name}?",
-         "acceptedAnswer":{"@type":"Answer","text":"Fees in every state follow the same national patterns: roughly 8-12% success fees for main-street businesses under $2M (10% is most common), and tiered Double Lehman formulas on larger deals. Minimum fees of $10,000-$25,000 are common."}},
-        {"@type":"Question","name":f"Do business brokers need a license in {name}?",
-         "acceptedAnswer":{"@type":"Answer","text":lic_ans}}]}
+        {"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q, a in ((q1, a1), (q2, a2), (q3, a3), (q4, lic_ans))]}
     jsonld = ('<script type="application/ld+json">\n' + json.dumps(itemlist, ensure_ascii=False) + '\n</script>\n'
               '<script type="application/ld+json">\n' + json.dumps(faq, ensure_ascii=False) + '\n</script>')
     cards = '\n'.join(broker_card(b) for b in brokers)
@@ -530,8 +529,8 @@ def gen_state_page(st, brokers, city_links=None):
 <div class="wide">
   <div class="crumb"><a href="/">Home</a> › <a href="/business-brokers-by-state.html">Brokers by state</a> › {name}</div>
   <h1>Business Brokers in {name}</h1>
-  <p style="max-width:720px">The Broker Index lists <strong>{n} M&amp;A business {plural} in {name}</strong>{city_txt}.{firm_txt} Every broker below has a profile page and is rated by clients on six parameters — separately by buyers and by sellers — using the <a href="/methodology.html">same published methodology</a>. Listings are free and cannot be bought; ratings come only from members.</p>
-  <p style="max-width:720px;font-size:14px">Selling in {name}? <a href="/find-my-perfect-broker.html">Get matched to a broker</a> in two minutes, price realistically with the <a href="/business-valuation-calculator.html">free valuation calculator</a>, and read <a href="/how-business-brokers-get-paid.html">how broker fees work</a> before you sign. See also the <a href="/brokerage-rankings.html?state={st}">brokerage rankings for {name}</a>.</p>
+  <p style="max-width:720px"><strong>{n} M&amp;A business {plural} in {name}</strong>{city_txt}.{firm_txt} Each broker is rated by the buyers and sellers who worked with them, scored separately (<a href="/methodology.html">methodology</a>). Listings are free. Rankings can't be bought. Only members can rate.</p>
+  <p style="max-width:720px;font-size:14px"><a href="/find-my-perfect-broker.html">Get matched to a broker</a> in two minutes. Price your business with the <a href="/business-valuation-calculator.html">free valuation calculator</a>. Read <a href="/how-business-brokers-get-paid.html">how broker fees work</a> before you sign. See the <a href="/brokerage-rankings.html?state={st}">brokerage rankings for {name}</a>.</p>
   {city_nav}
 {state_glance_html(st, brokers, city_links)}
 
@@ -539,22 +538,22 @@ def gen_state_page(st, brokers, city_links=None):
   <div class="bgrid">
 {cards}
   </div>
-  <p style="font-size:12.5px;color:var(--mut)">Worked with one of these brokers? <a href="/write-a-review.html">Write a review</a> — it takes three minutes and helps the next seller. Broker details compiled from publicly available directory information; brokers can <a href="/claim.html">claim their profile</a> to correct a listing.</p>
+  <p style="font-size:12.5px;color:var(--mut)">Worked with one of these brokers? <a href="/write-a-review.html">Write a review</a>. It takes three minutes. Broker details come from public directory information. Brokers can <a href="/claim.html">claim their profile</a> to fix a listing.</p>
 
   <h2 style="margin-top:40px">FAQ</h2>
-  <h3>How many business brokers are there in {name}?</h3>
-  <p>The Broker Index currently lists {n} business {plural} operating in {name}. Coverage grows as brokers and members request listings.</p>
-  <h3>How do I check a broker's reputation in {name}?</h3>
-  <p>Look them up here for client ratings, ask for references from recently closed deals in your size range, and confirm relevant credentials (CBI, M&amp;AMI) and any state license requirements. Our guide to <a href="/can-i-trust-my-ma-broker.html">vetting an M&amp;A broker</a> walks through the full checklist.</p>
-  <h3>How much do business brokers charge in {name}?</h3>
-  <p>The same national patterns apply in {name}: 8–12% success fees under $2M (10% typical), Double Lehman tiers above that, and $10k–$25k minimum fees. Full breakdown in <a href="/how-business-brokers-get-paid.html">our fee guide</a>.</p>
-  <h3>Do business brokers need a license in {name}?</h3>
-  <p>{lic_html}</p>
+  <h3>{esc(q1)}</h3>
+  <p>{esc(a1)}</p>
+  <h3>{esc(q2)}</h3>
+  <p>{esc(a2)} Full checklist: <a href="/can-i-trust-my-ma-broker.html">vetting an M&amp;A broker</a>.</p>
+  <h3>{esc(q3)}</h3>
+  <p>{esc(a3)} Details in <a href="/how-business-brokers-get-paid.html">our fee guide</a>.</p>
+  <h3>{esc(q4)}</h3>
+  <p>{esc(lic_ans)}</p>
 {guides_panel(name)}
 
   <div class="cta">
     <h4>Rate a {name} broker you've worked with</h4>
-    <p>Reviews from real sellers and buyers are what make broker quality visible. Good or bad, your experience helps the next owner.</p>
+    <p>Good or bad, your review helps the next owner pick a broker.</p>
     <a href="/write-a-review.html">Write a review →</a>
   </div>
 </div>
@@ -568,19 +567,19 @@ def gen_city_page(st, city, brokers, state_fname):
     plural = 'broker' if n == 1 else 'brokers'
     firms = collections.Counter(b['firm'] for b in brokers if b['firm'] and b['firm'] != 'Independent')
     topfirms = [f for f, c in firms.most_common(2) if c > 1]
-    firm_txt = f" Firms represented include {' and '.join(topfirms)}." if topfirms else ''
+    firm_txt = f" Firms with more than one broker here: {' and '.join(topfirms)}." if topfirms else ''
     _, lic_ans = license_blurb(st)
-    title = f'Business Brokers in {city}, {st} ({n} Listed) — Reviews & Ratings | The Broker Index'
-    desc = f'Compare {n} business {plural} in {city}, {stname} by independent client reviews: ratings from sellers and buyers, firms, specialties and contact links. Free to browse.'
+    title = f'Business Brokers in {city}, {st} ({n} Listed, Client Reviews) | The Broker Index'
+    desc = f'{n} business {plural} in {city}, {stname}, rated by the sellers and buyers who worked with them. Firms, specialties and contact links. Free to browse.'
     itemlist = {"@context":"https://schema.org","@type":"ItemList","name":f"Business Brokers in {city}, {st}","numberOfItems":n,
         "itemListElement":[{"@type":"ListItem","position":i+1,"name":b['name'],"url":f"{SITE}/{broker_fname(b)}"} for i, b in enumerate(brokers)]}
+    q1 = f"How many business brokers are there in {city}, {stname}?"
+    a1 = f"The Broker Index lists {n} M&A business {plural} in {city}, {stname}. Each has a profile page with client ratings as reviews come in."
+    q2 = f"Do business brokers in {city} need a license?"
+    q3 = f"How do I choose a business broker in {city}?"
+    a3 = f"Compare {city} brokers on client reviews. Ask each for references from deals closed in your size range and industry. Interview at least two before you sign an exclusive listing agreement."
     faq = {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-        {"@type":"Question","name":f"How many business brokers are there in {city}, {stname}?",
-         "acceptedAnswer":{"@type":"Answer","text":f"The Broker Index currently lists {n} M&A business {plural} based in {city}, {stname}, each with a profile page carrying independent client ratings once reviews are submitted."}},
-        {"@type":"Question","name":f"Do business brokers in {city} need a license?",
-         "acceptedAnswer":{"@type":"Answer","text":lic_ans}},
-        {"@type":"Question","name":f"How do I choose a business broker in {city}?",
-         "acceptedAnswer":{"@type":"Answer","text":f"Compare {city} brokers on independent client reviews, ask each for references from deals closed in your size range and industry, and interview at least two before signing an exclusive listing agreement. Local knowledge matters for leases and licensing, but deal competence matters more."}}]}
+        {"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q, a in ((q1, a1), (q2, lic_ans), (q3, a3))]}
     crumbs = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":1,"name":"Home","item":SITE+"/"},
         {"@type":"ListItem","position":2,"name":"Brokers by state","item":SITE+"/business-brokers-by-state.html"},
@@ -592,26 +591,26 @@ def gen_city_page(st, city, brokers, state_fname):
 <div class="wide">
   <div class="crumb"><a href="/">Home</a> › <a href="/business-brokers-by-state.html">Brokers by state</a> › <a href="/{state_fname}">{stname}</a> › {esc(city)}</div>
   <h1>Business Brokers in {esc(city)}, {stname}</h1>
-  <p style="max-width:720px">The Broker Index lists <strong>{n} M&amp;A business {plural} based in {esc(city)}, {stname}</strong>.{firm_txt} Every broker below has a profile page and is rated by clients on six parameters — separately by buyers and by sellers — under the <a href="/methodology.html">same published methodology</a>. Listings are free and cannot be bought; ratings come only from members.</p>
-  <p style="max-width:720px;font-size:14px">Selling in {esc(city)}? <a href="/find-my-perfect-broker.html">Get matched to a broker</a> in two minutes, price realistically with the <a href="/business-valuation-calculator.html">free valuation calculator</a>, and see <a href="/{state_fname}">all {stname} brokers</a> if you'd cast a wider net.</p>
+  <p style="max-width:720px"><strong>{n} M&amp;A business {plural} in {esc(city)}, {stname}</strong>.{firm_txt} Each broker is rated by the buyers and sellers who worked with them, scored separately (<a href="/methodology.html">methodology</a>). Listings are free. Rankings can't be bought. Only members can rate.</p>
+  <p style="max-width:720px;font-size:14px"><a href="/find-my-perfect-broker.html">Get matched to a broker</a> in two minutes. Price your business with the <a href="/business-valuation-calculator.html">free valuation calculator</a>. For more options, see <a href="/{state_fname}">all {stname} brokers</a>.</p>
 
   <div class="bgrid">
 {cards}
   </div>
-  <p style="font-size:12.5px;color:var(--mut)">Worked with one of these brokers? <a href="/write-a-review.html">Write a review</a> — it takes three minutes and helps the next seller. Broker details compiled from publicly available directory information; brokers can <a href="/claim.html">claim their profile</a> to correct a listing.</p>
+  <p style="font-size:12.5px;color:var(--mut)">Worked with one of these brokers? <a href="/write-a-review.html">Write a review</a>. It takes three minutes. Broker details come from public directory information. Brokers can <a href="/claim.html">claim their profile</a> to fix a listing.</p>
 
   <h2 style="margin-top:40px">FAQ</h2>
-  <h3>How many business brokers are there in {esc(city)}?</h3>
-  <p>The Broker Index currently lists {n} business {plural} based in {esc(city)}, {stname}. Nearby brokers may also serve the area — see the full <a href="/{state_fname}">{stname} directory</a>.</p>
-  <h3>Do business brokers in {esc(city)} need a license?</h3>
-  <p>{lic_ans} More in the licensing section of our <a href="/{state_fname}">{stname} page</a>.</p>
-  <h3>How do I choose a business broker in {esc(city)}?</h3>
-  <p>Compare client reviews here, ask for references from closed deals in your size range, and interview at least two candidates. Our guide to <a href="/questions-to-ask-a-business-broker.html">the eight questions worth asking</a> is the place to start.</p>
+  <h3>{esc(q1)}</h3>
+  <p>{esc(a1)} Brokers elsewhere in the state may also cover {esc(city)}. See the full <a href="/{state_fname}">{stname} directory</a>.</p>
+  <h3>{esc(q2)}</h3>
+  <p>{esc(lic_ans)} More on our <a href="/{state_fname}">{stname} page</a>.</p>
+  <h3>{esc(q3)}</h3>
+  <p>{esc(a3)} Start with <a href="/questions-to-ask-a-business-broker.html">8 questions to ask a business broker</a>.</p>
 {guides_panel(esc(city))}
 
   <div class="cta">
     <h4>Rate a {esc(city)} broker you've worked with</h4>
-    <p>Reviews from real sellers and buyers are what make broker quality visible. Good or bad, your experience helps the next owner.</p>
+    <p>Good or bad, your review helps the next owner pick a broker.</p>
     <a href="/write-a-review.html">Write a review →</a>
   </div>
 </div>
@@ -637,23 +636,27 @@ def gen_firm_page(slug, brand, brokers, national=True):
     if ov:
         avg = sum(ov) / len(ov)
         from_brokers = (f'<div class="big">{avg:.2f}<small>/ 10</small></div><div class="n">{len(ov)} review{"" if len(ov)==1 else "s"} of its brokers</div>')
-        agg_txt = f"Across the {brand} brokers listed on The Broker Index, clients rate their experience {avg:.1f}/10 on average over {len(ov)} published review{'' if len(ov)==1 else 's'}. Members can also rate {brand} directly as a firm on this page."
+        agg_txt = f"{brand} brokers average {avg:.1f}/10 across {len(ov)} published review{'' if len(ov)==1 else 's'}. Members can also rate {brand} as a firm on this page."
     else:
-        from_brokers = '<div class="big" style="font-size:20px;color:var(--mut)">Not yet rated</div><div class="n">Fills in as its brokers are reviewed</div>'
-        agg_txt = f"No published reviews yet. Members can rate {brand} directly as a firm on this page, and each {brand} broker's own page shows their rating as soon as clients submit reviews."
+        from_brokers = '<div class="big" style="font-size:20px;color:var(--mut)">Not yet rated</div><div class="n">Shows once its brokers are reviewed</div>'
+        agg_txt = f"No published reviews yet. Members can rate {brand} as a firm on this page. Each {brand} broker's page shows their rating once clients review them."
     scorebox = (f'<div class="cols2" style="grid-template-columns:1fr 1fr"><div class="panel navy"><div class="scorebox"><div class="lab">Member rating of the firm</div><div class="big" style="font-size:20px">Not yet rated</div><div class="n"><a href="{rate_url}" style="color:inherit;text-decoration:underline">Rate {esc(brand)}</a></div></div></div>'
                 f'<div class="panel"><div class="scorebox"><div class="lab">Average broker review</div>{from_brokers}</div></div></div>')
-    title = f'{brand} Reviews — Independent Broker Ratings | The Broker Index'
-    desc = (f'Independent client reviews of {brand} business brokers: {n} brokers listed across {nstates} states, each rated separately by the sellers and buyers who worked with them. Not affiliated with {brand}.')
+    st_word = 'state' if nstates == 1 else 'states'
+    title = f'{brand} Reviews and Broker Ratings | The Broker Index'
+    # keep "Independent client reviews of" in desc: main() looks for it before overwriting an existing *-reviews.html
+    desc = (f'Independent client reviews of {brand} business brokers. {n} brokers in {nstates} {st_word}, rated by the sellers and buyers who worked with them. Not affiliated with {brand}.')
     itemlist = {"@context":"https://schema.org","@type":"ItemList","name":f"{brand} brokers on The Broker Index","numberOfItems":n,
         "itemListElement":[{"@type":"ListItem","position":i+1,"name":b['name'],"url":f"{SITE}/{broker_fname(b)}"} for i, b in enumerate(sorted(brokers, key=lambda x: x['name'].lower()))]}
+    q1 = f"Is {brand} legitimate?"
+    a1 = (f"{brand} is an established brokerage network. We list {n} of its brokers in {nstates} {st_word}. It runs through local offices, so your experience depends on the broker. That's why we rate each broker separately."
+          if national else
+          f"{brand} is a business brokerage with {n} brokers listed here. Check each broker's license where the state requires one, ask for references from recent closed deals, and read the reviews on each broker's page.")
+    q2 = f"What do {brand} reviews say?"
+    q3 = f"How much does {brand} charge to sell a business?"
+    a3 = "Each office sets its own fees. Typical terms: a success fee of about 8 to 12% on main-street businesses (10% is most common), minimum fees of $10,000 to $25,000, and tiered formulas on larger deals. Get the fee schedule in writing."
     faq = {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-        {"@type":"Question","name":f"Is {brand} legitimate?",
-         "acceptedAnswer":{"@type":"Answer","text":(f"{brand} is an established brokerage network; The Broker Index lists {n} of its brokers across {nstates} states. Like most national brokerage brands it operates through local offices, so the experience depends heavily on the individual broker — which is why reviews here are collected per broker, not per brand." if national else f"{brand} is a business brokerage with {n} brokers listed on The Broker Index. Check each broker's license where the state requires one, ask for references from recently closed deals, and read client reviews on each broker's page.")}},
-        {"@type":"Question","name":f"What do {brand} reviews say?",
-         "acceptedAnswer":{"@type":"Answer","text":agg_txt}},
-        {"@type":"Question","name":f"How much does {brand} charge to sell a business?",
-         "acceptedAnswer":{"@type":"Answer","text":"Fees are set office by office and follow the industry's standard patterns: roughly 8-12% success fees on main-street businesses (10% is most common), minimum fees of $10,000-$25,000, and tiered formulas on larger deals. Get the fee schedule in writing and compare it against our fee guide before signing."}}]}
+        {"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q, a in ((q1, a1), (q2, agg_txt), (q3, a3))]}
     jsonld = ''.join('<script type="application/ld+json">\n' + json.dumps(x, ensure_ascii=False) + '\n</script>\n' for x in (itemlist, faq)).rstrip()
     sections = ''
     for st in sorted(by_st, key=lambda s: (s == 'Other', STATES.get(s, 'zzz'))):
@@ -665,28 +668,28 @@ def gen_firm_page(slug, brand, brokers, national=True):
 <div class="wide">
   <div class="crumb"><a href="/">Home</a> › <a href="/business-brokerage-firms.html">Brokerages</a> › {esc(brand)}</div>
   <h1>{esc(brand)} Reviews</h1>
-  <p style="max-width:720px">Looking for independent reviews of <strong>{esc(brand)}</strong>? The Broker Index lists <strong>{n} {esc(brand)} brokers across {nstates} states</strong>, each rated separately — on professionalism, transparency, consistency, collaboration, command of the deal and documentation — by the sellers and buyers who actually worked with them. National brands operate through local offices, so the broker matters more than the logo: two offices of the same network can deliver very different experiences. The Broker Index is independent and not affiliated with {esc(brand)}; listings are free and <a href="/methodology.html">rankings cannot be bought</a>.</p>
+  <p style="max-width:720px"><strong>{n} {esc(brand)} brokers in {nstates} {st_word}.</strong> Each broker is rated by the buyers and sellers who worked with them. We're not affiliated with {esc(brand)}. Listings are free and <a href="/methodology.html">rankings can't be bought</a>.</p>
   <div class="section" id="firm-live" data-firm="{esc(slug)}">{scorebox}
     <div class="section"><div class="sechead"><h2>Member ratings of {esc(brand)}</h2><a class="btn gold" href="{rate_url}">Rate this brokerage</a></div></div>
   </div>
   <div class="cols2 section" style="grid-template-columns:1fr 1fr">
     <div class="panel"><b>Before you sign with any office</b><p class="sub">Read <a href="/questions-to-ask-a-business-broker.html">the 8 questions to ask first</a> and <a href="/business-broker-listing-agreement-red-flags.html">the listing-agreement red flags</a>.</p></div>
-    <div class="panel"><b>Worked with {esc(brand)}?</b><p class="sub"><a href="{rate_url}">Rate the firm</a> in ten seconds, and <a href="/write-a-review.html">review your broker</a> separately. See how firms compare in the <a href="/brokerage-rankings.html">brokerage rankings</a>.</p></div>
+    <div class="panel"><b>Worked with {esc(brand)}?</b><p class="sub"><a href="{rate_url}">Rate the firm</a> in ten seconds. <a href="/write-a-review.html">Review your broker</a> separately. Compare firms in the <a href="/brokerage-rankings.html">brokerage rankings</a>.</p></div>
   </div>
 {sections}
 
   <h2 style="margin-top:40px">FAQ</h2>
-  <h3>Is {esc(brand)} legitimate?</h3>
-  <p>{(f"{esc(brand)} is an established brokerage network — we list {n} of its brokers across {nstates} states. The experience depends heavily on the individual broker and office, which is why reviews here are per broker, not per brand." if national else f"{esc(brand)} is a business brokerage with {n} brokers listed here. Check each broker's license where your state requires one, ask for references from recently closed deals, and read the client reviews on each broker's page.")}</p>
-  <h3>What do {esc(brand)} reviews say?</h3>
-  <p>{agg_txt}</p>
-  <h3>How much does {esc(brand)} charge?</h3>
-  <p>Fees are set office by office, following the industry's standard patterns: 8–12% success fees on main-street deals, $10k–$25k minimums, tiered formulas above $2M. Details in <a href="/how-business-brokers-get-paid.html">our fee guide</a> — and get any quote in writing.</p>
+  <h3>{esc(q1)}</h3>
+  <p>{esc(a1)}</p>
+  <h3>{esc(q2)}</h3>
+  <p>{esc(agg_txt)}</p>
+  <h3>{esc(q3)}</h3>
+  <p>{esc(a3)} Compare it with <a href="/how-business-brokers-get-paid.html">our fee guide</a>.</p>
 {guides_panel('')}
 
   <div class="cta">
     <h4>Worked with {esc(brand)}? Rate the firm</h4>
-    <p>One star rating, an optional comment. It counts toward {esc(brand)}'s place in the brokerage rankings.</p>
+    <p>One star rating and an optional comment. It counts toward {esc(brand)}'s spot in the brokerage rankings.</p>
     <a href="{rate_url}">Rate this brokerage →</a>
   </div>
 </div>
@@ -714,8 +717,8 @@ def gen_firm_index(firm_rows):
         f'<td style="padding:10px 8px;text-align:right">{rv}</td>'
         f'<td style="padding:10px 8px;text-align:right"><a href="/write-a-review.html?firm={f[:-len("-reviews.html")]}">Rate</a></td></tr>'
         for i, (n, f, c, s, a, rv, nat) in enumerate(rows))
-    title = f'Business Brokerage Firms — {len(rows)} Firms Reviewed | The Broker Index'
-    desc = f'{len(rows)} business brokerage firms, from national networks like Transworld and Sunbelt to local brokerages: brokers listed, states covered, and independent client reviews of each firm and its brokers.'
+    title = f'Business Brokerage Firms ({len(rows)} Reviewed) | The Broker Index'
+    desc = f'{len(rows)} business brokerage firms, from Transworld and Sunbelt to local shops. Brokers listed, states covered, and client reviews of each firm and its brokers.'
     itemlist = {"@context":"https://schema.org","@type":"ItemList","name":"Business brokerage firms","numberOfItems":len(rows),
         "itemListElement":[{"@type":"ListItem","position":i+1,"name":r[0],"url":f"{SITE}/{r[1]}"} for i, r in enumerate(rows)]}
     jsonld = '<script type="application/ld+json">\n' + json.dumps(itemlist, ensure_ascii=False) + '\n</script>'
@@ -723,7 +726,7 @@ def gen_firm_index(firm_rows):
 <div class="wide">
   <div class="crumb"><a href="/">Home</a> › Brokerage firms</div>
   <h1>Business brokerage firms</h1>
-  <p style="max-width:720px">{len(rows)} brokerage firms with two or more brokers on The Broker Index, from national networks to single-office shops, listed by size. Each firm has its own page where members rate the firm directly. For the ranked view — by member rating or by average broker review — see the <a href="/brokerage-rankings.html"><b>brokerage rankings</b></a>. The score below is the plain average of published reviews of a firm's brokers, shown once it has 5 or more. See the <a href="/methodology.html">methodology</a>.</p>
+  <p style="max-width:720px">{len(rows)} firms with two or more brokers listed, sorted by size. Each firm has a page where members rate it directly. For firms ranked by member rating or by average broker review, see the <a href="/brokerage-rankings.html"><b>brokerage rankings</b></a>. "Brokers' score" is the plain average of published reviews of a firm's brokers. It shows once a firm has 5 or more. How we score: <a href="/methodology.html">methodology</a>.</p>
   <div style="overflow-x:auto;margin-top:18px">
   <table style="width:100%;border-collapse:collapse;font-size:15px;min-width:640px">
     <thead><tr style="text-align:left;font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--ink)">
@@ -731,10 +734,10 @@ def gen_firm_index(firm_rows):
     <tbody>{trs}</tbody>
   </table>
   </div>
-  <p style="font-size:13px;color:var(--mut);margin-top:12px">Individual brokers matter more than the logo: two offices of the same firm can deliver very different experiences. Compare the brokers themselves on each firm's page, or <a href="/business-brokers-by-state.html">browse brokers by state</a>.</p>
+  <p style="font-size:13px;color:var(--mut);margin-top:12px">Two offices of the same firm can be very different. Compare the brokers on each firm's page, or <a href="/business-brokers-by-state.html">browse brokers by state</a>.</p>
   <div class="cta">
     <h4>Worked with one of these firms?</h4>
-    <p>Rate the firm itself, and the broker you worked with. Both show on the firm's page.</p>
+    <p>Rate the firm and the broker you worked with. Both show on the firm's page.</p>
     <a href="/write-a-review.html?mode=firm">Rate a brokerage →</a>
   </div>
 </div>
@@ -744,8 +747,8 @@ def gen_firm_index(firm_rows):
 def gen_state_index(by_state, state_files):
     fname = 'business-brokers-by-state.html'
     total = sum(len(v) for v in by_state.values())
-    title = 'Business Brokers by State — Directory, Reviews & Ratings | The Broker Index'
-    desc = f'Find and compare {total} M&A business brokers across {len(by_state)} states. Independent client reviews, split by buyer and seller, on transparency, professionalism and deal execution. Free to browse.'
+    title = 'Business Brokers by State: Directory and Reviews | The Broker Index'
+    desc = f'{total} M&A business brokers in {len(by_state)} states. Rated by buyers and sellers on transparency, professionalism and deal execution. Free to browse.'
     links = '\n'.join(f'<a href="/{state_files[st]}">{STATES[st]}<span>{len(by_state[st])}</span></a>'
                       for st in sorted(by_state, key=lambda s: STATES[s]))
     jsonld = '<script type="application/ld+json">\n' + json.dumps({
@@ -755,14 +758,14 @@ def gen_state_index(by_state, state_files):
 <div class="wide">
   <div class="crumb"><a href="/">Home</a> › Brokers by state</div>
   <h1>Business brokers by state</h1>
-  <p style="max-width:720px">The Broker Index lists <strong>{total} M&amp;A business brokers across {len(by_state)} states</strong>. Pick your state to see who operates there, their firms and specialties, and their independent client ratings. Listings are free and cannot be bought; scores follow our <a href="/methodology.html">published methodology</a>.</p>
+  <p style="max-width:720px"><strong>{total} M&amp;A business brokers in {len(by_state)} states</strong>. Pick a state to see each broker's firm, specialties and client ratings. Listings are free and can't be bought. Scores follow our <a href="/methodology.html">published methodology</a>.</p>
   <div class="stgrid">
 {links}
   </div>
-  <p style="font-size:14px;color:var(--ink2);max-width:720px">Don't see your broker? <a href="/write-a-review.html">Add them with a review</a> — brokers are added from public directory information and member requests, and being listed is always free.</p>
+  <p style="font-size:14px;color:var(--ink2);max-width:720px">If your broker isn't listed, <a href="/write-a-review.html">add them with a review</a>. We add brokers from public directory data and member requests. Listing is always free.</p>
   <div class="cta">
-    <h4>Selling a business? Get matched before you pick</h4>
-    <p>Four questions — location, industry, revenue, what matters to you — and five ranked brokers with the reasons.</p>
+    <h4>Get matched with a broker</h4>
+    <p>Four questions: location, industry, revenue and what matters to you. You get five ranked brokers and the reasons.</p>
     <a href="/find-my-perfect-broker.html">Find my perfect broker →</a>
   </div>
 </div>
@@ -788,7 +791,7 @@ def gen_sitemap(broker_files, state_files, city_files=(), firm_files=()):
     skip = {'index.html', 'account.html', 'admin.html'} | {p for p, _, _ in core} | set(firm_files)
     articles = sorted(f for f in os.listdir(OUT) if f.endswith('.html') and f not in skip
                       and not f.startswith('broker-') and not f.startswith('business-brokers-in-')
-                      and not f.startswith('google') and not f.startswith('index')   # "index (3).html" etc. are junk — delete them from the repo
+                      and not f.startswith('google') and not f.startswith('index')   # "index (3).html" etc. are junk; delete them from the repo
                       and ' ' not in f)
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     def add(path, pri, freq=None):
