@@ -531,7 +531,7 @@ def gen_state_page(st, brokers, city_links=None):
   <div class="crumb"><a href="/">Home</a> › <a href="/business-brokers-by-state.html">Brokers by state</a> › {name}</div>
   <h1>Business Brokers in {name}</h1>
   <p style="max-width:720px">The Broker Index lists <strong>{n} M&amp;A business {plural} in {name}</strong>{city_txt}.{firm_txt} Every broker below has a profile page and is rated by clients on six parameters — separately by buyers and by sellers — using the <a href="/methodology.html">same published methodology</a>. Listings are free and cannot be bought; ratings come only from members.</p>
-  <p style="max-width:720px;font-size:14px">Selling in {name}? <a href="/find-my-perfect-broker.html">Get matched to a broker</a> in two minutes, price realistically with the <a href="/business-valuation-calculator.html">free valuation calculator</a>, and read <a href="/how-business-brokers-get-paid.html">how broker fees work</a> before you sign. See also <a href="/business-brokerage-firms.html">every brokerage firm we track</a>, each with its own reviews page.</p>
+  <p style="max-width:720px;font-size:14px">Selling in {name}? <a href="/find-my-perfect-broker.html">Get matched to a broker</a> in two minutes, price realistically with the <a href="/business-valuation-calculator.html">free valuation calculator</a>, and read <a href="/how-business-brokers-get-paid.html">how broker fees work</a> before you sign. See also the <a href="/brokerage-rankings.html?state={st}">brokerage rankings for {name}</a>.</p>
   {city_nav}
 {state_glance_html(st, brokers, city_links)}
 
@@ -632,18 +632,17 @@ def gen_firm_page(slug, brand, brokers, national=True):
         return (sum(v) / len(v)) * 2 if v else None
     ov = [x for x in (overall(r) for r in revs) if x is not None]
     # Static fallback for crawlers; _app.js (renderFirmLive) replaces it with the live
-    # firm rating: direct firm reviews + the rating calculated from its brokers.
-    if len(ov) >= 5:
+    # member rating of the firm + the average review of its brokers.
+    rate_url = f'/write-a-review.html?firm={slug}'
+    if ov:
         avg = sum(ov) / len(ov)
         from_brokers = (f'<div class="big">{avg:.2f}<small>/ 10</small></div><div class="n">{len(ov)} review{"" if len(ov)==1 else "s"} of its brokers</div>')
-        agg_txt = f"Across the {brand} brokers listed on The Broker Index, clients currently rate their experience {avg:.1f}/10 over {len(ov)} published reviews. Members can also rate {brand} directly as a firm on this page. Office quality varies, so check the individual broker's page."
+        agg_txt = f"Across the {brand} brokers listed on The Broker Index, clients rate their experience {avg:.1f}/10 on average over {len(ov)} published review{'' if len(ov)==1 else 's'}. Members can also rate {brand} directly as a firm on this page."
     else:
         from_brokers = '<div class="big" style="font-size:20px;color:var(--mut)">Not yet rated</div><div class="n">Fills in as its brokers are reviewed</div>'
-        agg_txt = f"Not enough published reviews yet for a firm-wide number. Members can rate {brand} directly as a firm on this page, and each {brand} broker's own page shows their rating as soon as clients submit reviews."
-    rate_url = f'/write-a-review.html?firm={slug}'
-    scorebox = (f'<div class="cols3"><div class="panel navy"><div class="scorebox"><div class="lab">Firm rating</div><div class="big" style="font-size:20px">Collecting reviews</div><div class="n">Direct firm reviews + its brokers’ ratings</div></div></div>'
-                f'<div class="panel"><div class="scorebox"><div class="lab">Rated directly</div><div class="big" style="font-size:20px;color:var(--mut)">Not yet rated</div><div class="n"><a href="{rate_url}">Rate {esc(brand)}</a></div></div></div>'
-                f'<div class="panel"><div class="scorebox"><div class="lab">From its brokers’ ratings</div>{from_brokers}</div></div></div>')
+        agg_txt = f"No published reviews yet. Members can rate {brand} directly as a firm on this page, and each {brand} broker's own page shows their rating as soon as clients submit reviews."
+    scorebox = (f'<div class="cols2" style="grid-template-columns:1fr 1fr"><div class="panel navy"><div class="scorebox"><div class="lab">Member rating of the firm</div><div class="big" style="font-size:20px">Not yet rated</div><div class="n"><a href="{rate_url}" style="color:inherit;text-decoration:underline">Rate {esc(brand)}</a></div></div></div>'
+                f'<div class="panel"><div class="scorebox"><div class="lab">Average broker review</div>{from_brokers}</div></div></div>')
     title = f'{brand} Reviews — Independent Broker Ratings | The Broker Index'
     desc = (f'Independent client reviews of {brand} business brokers: {n} brokers listed across {nstates} states, each rated separately by the sellers and buyers who worked with them. Not affiliated with {brand}.')
     itemlist = {"@context":"https://schema.org","@type":"ItemList","name":f"{brand} brokers on The Broker Index","numberOfItems":n,
@@ -668,11 +667,11 @@ def gen_firm_page(slug, brand, brokers, national=True):
   <h1>{esc(brand)} Reviews</h1>
   <p style="max-width:720px">Looking for independent reviews of <strong>{esc(brand)}</strong>? The Broker Index lists <strong>{n} {esc(brand)} brokers across {nstates} states</strong>, each rated separately — on professionalism, transparency, consistency, collaboration, command of the deal and documentation — by the sellers and buyers who actually worked with them. National brands operate through local offices, so the broker matters more than the logo: two offices of the same network can deliver very different experiences. The Broker Index is independent and not affiliated with {esc(brand)}; listings are free and <a href="/methodology.html">rankings cannot be bought</a>.</p>
   <div class="section" id="firm-live" data-firm="{esc(slug)}">{scorebox}
-    <div class="section"><div class="sechead"><h2>Reviews of {esc(brand)}</h2><a class="btn gold" href="{rate_url}">Rate this brokerage</a></div></div>
+    <div class="section"><div class="sechead"><h2>Member ratings of {esc(brand)}</h2><a class="btn gold" href="{rate_url}">Rate this brokerage</a></div></div>
   </div>
   <div class="cols2 section" style="grid-template-columns:1fr 1fr">
     <div class="panel"><b>Before you sign with any office</b><p class="sub">Read <a href="/questions-to-ask-a-business-broker.html">the 8 questions to ask first</a> and <a href="/business-broker-listing-agreement-red-flags.html">the listing-agreement red flags</a>.</p></div>
-    <div class="panel"><b>Worked with {esc(brand)}?</b><p class="sub"><a href="{rate_url}">Rate the firm</a> — fees, marketing, support — and <a href="/write-a-review.html">review your broker</a> separately. Three minutes each, screened for authenticity, good or bad.</p></div>
+    <div class="panel"><b>Worked with {esc(brand)}?</b><p class="sub"><a href="{rate_url}">Rate the firm</a> in ten seconds, and <a href="/write-a-review.html">review your broker</a> separately. See how firms compare in the <a href="/brokerage-rankings.html">brokerage rankings</a>.</p></div>
   </div>
 {sections}
 
@@ -687,7 +686,7 @@ def gen_firm_page(slug, brand, brokers, national=True):
 
   <div class="cta">
     <h4>Worked with {esc(brand)}? Rate the firm</h4>
-    <p>Fees and contract terms, marketing, office support, accountability. Your review is what makes firm quality visible to the next owner. Screened before publication.</p>
+    <p>One star rating, an optional comment. It counts toward {esc(brand)}'s place in the brokerage rankings.</p>
     <a href="{rate_url}">Rate this brokerage →</a>
   </div>
 </div>
@@ -724,7 +723,7 @@ def gen_firm_index(firm_rows):
 <div class="wide">
   <div class="crumb"><a href="/">Home</a> › Brokerage firms</div>
   <h1>Business brokerage firms</h1>
-  <p style="max-width:720px">{len(rows)} brokerage firms with two or more brokers on The Broker Index, from national networks to single-office shops, listed by size. Each firm has its own page where members rate the firm directly, alongside a rating calculated from its brokers' reviews. <b>Firms are not ranked against each other yet</b> — that waits until there are enough reviews to make it fair. The score below is the plain average of published reviews of a firm's brokers, shown once it has 5 or more. See the <a href="/methodology.html">methodology</a>.</p>
+  <p style="max-width:720px">{len(rows)} brokerage firms with two or more brokers on The Broker Index, from national networks to single-office shops, listed by size. Each firm has its own page where members rate the firm directly. For the ranked view — by member rating or by average broker review — see the <a href="/brokerage-rankings.html"><b>brokerage rankings</b></a>. The score below is the plain average of published reviews of a firm's brokers, shown once it has 5 or more. See the <a href="/methodology.html">methodology</a>.</p>
   <div style="overflow-x:auto;margin-top:18px">
   <table style="width:100%;border-collapse:collapse;font-size:15px;min-width:640px">
     <thead><tr style="text-align:left;font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--ink)">

@@ -24,19 +24,11 @@
   // Minimum review counts before a number is shown. A broker is ranked from the
   // first review (owner decision, Sept 20). Raise these once volume allows — one place.
   var MIN = { score: 1, side: 1, rank: 1, firm: 10, firmAgents: 3 };
-  // Brokerage RANKINGS (ordering firms against each other) are switched off until
-  // there is enough review volume to make them fair (owner decision, Dec 1 2026).
-  // Firm ratings still show on each firm's own page. Flip to true to publish rankings.
-  var RANK_FIRMS = false;
-
-  // Brokerage-level parameters, rated directly on a firm (separate from the six broker parameters).
-  var FIRM_PARAMS = [
-    ['fees', 'Fees & contract terms', 'Clear fee schedule, fair minimums & exclusivity'],
-    ['marketing', 'Marketing & buyer reach', 'Listing exposure, buyer network, deal flow'],
-    ['support', 'Office support & resources', 'Staff, back office, closing coordination'],
-    ['accountability', 'Accountability', 'Stood behind its brokers, fixed problems'],
-    ['recommend', 'Would use this firm again', 'Even with a different broker']
-  ];
+  // Brokerages are ranked two separate ways, both plain averages, from the first rating:
+  //   member rating — members rate the firm itself, 1–5 stars (shown 0–10)
+  //   broker avg    — average of every published review of the firm's listed brokers
+  var RANK_FIRMS = true;
+  var FIRM_PARAMS = [['overall', 'Overall rating', 'Your experience with this brokerage as a firm']];
   var STAT_FLOOR = 25;   // hero counters hide below this (never show "0 reviews" in the hero)
   var GATE = 100;        // brokers visible on the homepage before sign-in
 
@@ -248,61 +240,37 @@
   T.reviewOverall = function (r) { var v = Object.keys(r.ratings || {}).map(function (k) { return Number(r.ratings[k]); }).filter(function (x) { return x >= 1; }); return v.length ? to10(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null; };
 
   /* ------------------------------------------------------------ brokerages
-     A firm gets two independent numbers, shown side by side:
-       direct      — members' reviews of the firm itself (FIRM_PARAMS), same
-                     weighting/shrinkage as broker reviews
-       fromBrokers — evidence-weighted mean of its listed brokers' scores
-     combined = 50/50 when both exist, otherwise whichever exists.
+     Kept deliberately simple. Two independent numbers per firm, both plain averages
+     on the 0–10 scale:
+       member — members' star ratings of the firm itself (firm_reviews)
+       broker — average of all published reviews of the firm's listed brokers
      Firms are grouped by /firms.json (written by generate_pages.py), so office-level
      names roll up to the brand ("Transworld Business Advisors of St. Louis" → Transworld). */
-  function revWeight(r, now) {
-    var tier = (T.profilesById[r.author_id] || {}).tier === 'verified' ? 1.0 : 0.55;
-    var months = Math.max(0, (now - new Date(r.created_at).getTime()) / (30.44 * 864e5));
-    return tier * Math.pow(0.5, months / 18);
-  }
+  function avg10(list) { return list.length ? to10(list.reduce(function (a, b) { return a + b; }, 0) / list.length) : null; }
+  function reviewStars(r) { var v = Object.keys(r.ratings || {}).map(function (k) { return Number(r.ratings[k]); }).filter(function (x) { return x >= 1 && x <= 5; }); return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null; }
   function computeFirmScores() {
-    var now = Date.now(), by = {};
-    T.firmReviews.forEach(function (r) {
-      var vals = Object.keys(r.ratings || {}).map(function (k) { return Number(r.ratings[k]); }).filter(function (v) { return v >= 1 && v <= 5; });
-      if (!vals.length || !r.firm_slug) return;
-      (by[r.firm_slug] = by[r.firm_slug] || []).push({ overall: vals.reduce(function (a, b) { return a + b; }, 0) / vals.length, w: revWeight(r, now), side: r.side || '', r: r.ratings || {}, at: r.created_at });
-    });
-    var sw = 0, sww = 0; Object.keys(by).forEach(function (k) { by[k].forEach(function (x) { sw += x.overall * x.w; sww += x.w; }); });
-    var prior = sww ? sw / sww : 4.0;
+    var by = {};
+    T.firmReviews.forEach(function (r) { var v = reviewStars(r); if (v != null && r.firm_slug) (by[r.firm_slug] = by[r.firm_slug] || []).push(v); });
     T.firmScores = {};
-    Object.keys(by).forEach(function (k) { T.firmScores[k] = shrink(by[k], prior, 2.5, FIRM_PARAMS); });
+    Object.keys(by).forEach(function (k) { T.firmScores[k] = { score: avg10(by[k]), count: by[k].length }; });
   }
   T.computeFirmScores = computeFirmScores;
   T.firmBySlug = function (slug) { return T.firmList.find(function (f) { return f.slug === slug; }) || null; };
 
-  function firmStats(name, slug, agents) {
-    var scored = agents.map(function (b) { return { b: b, s: T.scores[b.id] }; }).filter(function (x) { return x.s && x.s.count >= MIN.score; });
-    var reviews = agents.reduce(function (n, b) { return n + ((T.scores[b.id] || {}).count || 0); }, 0);
+  function firmStats(name, slug, agents, file) {
+    var ids = {}; agents.forEach(function (b) { ids[b.id] = 1; });
+    var bv = T.reviews.filter(function (r) { return ids[r.broker_id]; }).map(reviewStars).filter(function (v) { return v != null; });
+    var rated = agents.filter(function (b) { return (T.scores[b.id] || {}).count; }).length;
     var states = {}; agents.forEach(function (b) { if (b.state && b.state !== '—') states[b.state] = 1; });
-    var direct = slug ? T.shown(T.firmScores[slug]) : null;
-    var o = { firm: name, slug: slug, agents: agents, scored: scored, reviews: reviews, states: Object.keys(states), direct: direct, fromBrokers: null, eligible: false };
-    if (scored.length) {
-      var W = 0, s = 0; scored.forEach(function (x) { W += x.s.W; s += x.s.score * x.s.W; });
-      o.mean = s / W;
-      var vals = scored.map(function (x) { return x.s.score; });
-      o.spread = Math.max.apply(null, vals) - Math.min.apply(null, vals);
-      o.consistency = scored.length > 1 ? Math.max(0, 1 - o.spread / 4) : 0.75;   // 4 points of spread = zero consistency
-      o.coverage = scored.length / agents.length;
-      o.composite = o.mean * 0.7 + (o.consistency * 10) * 0.2 + (o.coverage * 10) * 0.1;
-      o.fromBrokers = { score: o.mean, agents: scored.length, count: reviews };
-      var trends = scored.map(function (x) { return x.s.trend; }).filter(function (t) { return t != null; });
-      o.trend = trends.length ? trends.reduce(function (a, b) { return a + b; }, 0) / trends.length : null;
-      o.top = scored.slice().sort(function (a, b) { return b.s.score - a.s.score; })[0];
-    }
-    o.combined = direct && o.fromBrokers ? (direct.score + o.fromBrokers.score) / 2 : direct ? direct.score : o.fromBrokers ? o.fromBrokers.score : null;
-    // ranking eligibility — only ever true once RANK_FIRMS is switched on
-    o.eligible = RANK_FIRMS && reviews >= MIN.firm && scored.length >= MIN.firmAgents;
-    return o;
+    var m = slug ? T.firmScores[slug] : null;
+    return { firm: name, slug: slug, file: file || (slug ? slug + '-reviews.html' : ''), agents: agents, states: Object.keys(states),
+      member: m ? m.score : null, memberCount: m ? m.count : 0,
+      broker: avg10(bv), brokerCount: bv.length, brokersRated: rated };
   }
   T.firmStats = function (slug) {
     var f = T.firmBySlug(slug); if (!f) return null;
     var set = {}; (f.brokers || []).forEach(function (s) { set[s] = 1; });
-    return firmStats(f.name, f.slug, T.brokers.filter(function (b) { return set[b.slug]; }));
+    return firmStats(f.name, f.slug, T.brokers.filter(function (b) { return set[b.slug]; }), f.file);
   };
   T.firms = function () {
     if (T.firmList.length) return T.firmList.map(function (f) { return T.firmStats(f.slug); });
@@ -312,17 +280,15 @@
   };
 
   T.renderFirmReview = function (r) {
-    var p = T.profilesById[r.author_id] || {}, mine = T.user && r.author_id === T.user.id;
-    var v = Object.keys(r.ratings || {}).map(function (k) { return Number(r.ratings[k]); }).filter(function (x) { return x >= 1; });
-    var ov = v.length ? to10(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null;
+    var p = T.profilesById[r.author_id] || {}, mine = T.user && r.author_id === T.user.id, v = reviewStars(r);
     return '<div class="rev"><div class="rtop"><a class="who" href="/account.html?u=' + esc(p.username || '') + '">' + esc(p.username || 'Member') + '</a>'
       + (p.tier === 'verified' ? '<span class="vbadge">Verified</span>' : '')
       + (r.side === 'seller' ? '<span class="sidetag sell">Seller</span>' : r.side === 'buyer' ? '<span class="sidetag buy">Buyer</span>' : '')
       + (r.status === 'pending' ? '<span class="pendtag">Pending</span>' : '')
-      + (ov != null ? '<span class="rscore">' + T.fmt(ov) + '<small style="color:var(--mut);font-weight:400"> /10</small></span>' : '')
+      + (v != null ? '<span class="rscore">' + T.fmt(to10(v)) + '<small style="color:var(--mut);font-weight:400"> /10</small></span>' : '')
       + '<time>' + fmtDate(r.created_at) + '</time></div>'
       + (r.text ? '<div class="rtxt">' + esc(r.text) + '</div>' : '')
-      + '<div class="rctx">' + esc([r.office, r.stage, r.industry, r.deal_size].filter(Boolean).join(' · ')) + '</div>'
+      + (r.office ? '<div class="rctx">' + esc(r.office) + '</div>' : '')
       + (mine ? '<div class="ract"><a href="/write-a-review.html?firmedit=' + r.id + '">Edit</a></div>' : '')
       + '</div>';
   };
@@ -334,17 +300,13 @@
     var f = T.firmStats(slug); if (!f) return;
     var name = f.firm, rateUrl = '/write-a-review.html?firm=' + encodeURIComponent(slug);
     var box = function (lab, score, note, cls, empty) { return '<div class="panel ' + (cls || '') + '"><div class="scorebox"><div class="lab">' + lab + '</div>' + (score != null ? '<div class="big">' + T.fmt(score) + '<small>/ 10</small></div><div class="n">' + note + '</div>' : '<div class="big" style="font-size:20px;color:var(--mut)">Not yet rated</div><div class="n">' + empty + '</div>') + '</div></div>'; };
-    var d = f.direct, fb = f.fromBrokers;
-    var html = '<div class="cols3">'
-      + box('Firm rating', f.combined, d && fb ? 'Half direct firm reviews, half its brokers’ ratings' : d ? 'From direct firm reviews' : 'From its brokers’ ratings', 'navy', 'Collecting reviews')
-      + box('Rated directly', d ? d.score : null, d ? d.count + ' firm review' + (d.count === 1 ? '' : 's') + ' · ' + d.conf : '', '', '<a href="' + rateUrl + '">Be the first to rate ' + esc(name) + '</a>')
-      + box('From its brokers’ ratings', fb ? fb.score : null, fb ? fb.count + ' review' + (fb.count === 1 ? '' : 's') + ' of ' + fb.agents + ' broker' + (fb.agents === 1 ? '' : 's') : '', '', 'Fills in as its brokers are reviewed')
-      + '</div>';
-    if (d) html += '<div class="panel section"><h2 style="font-size:20px">How members rate ' + esc(name) + ' as a firm</h2><div class="params">' + FIRM_PARAMS.filter(function (p) { return d.params[p[0]]; }).map(function (p) { return '<div class="prow"><span>' + p[1] + '</span><span class="bar"><i style="width:' + (d.params[p[0]] * 10) + '%"></i></span><b>' + T.fmt(d.params[p[0]]) + '</b></div>'; }).join('') + '</div></div>';
+    var html = '<div class="cols2" style="grid-template-columns:1fr 1fr">'
+      + box('Member rating of the firm', f.member, f.memberCount + ' rating' + (f.memberCount === 1 ? '' : 's'), 'navy', '<a href="' + rateUrl + '" style="color:inherit;text-decoration:underline">Be the first to rate ' + esc(name) + '</a>')
+      + box('Average broker review', f.broker, f.brokerCount + ' review' + (f.brokerCount === 1 ? '' : 's') + ' of ' + f.brokersRated + ' broker' + (f.brokersRated === 1 ? '' : 's'), '', 'Fills in as its brokers are reviewed')
+      + '</div><p class="hint" style="margin-top:8px">See how ' + esc(name) + ' compares in the <a href="/brokerage-rankings.html">brokerage rankings</a>.</p>';
     var revs = T.firmReviews.filter(function (r) { return r.firm_slug === slug; }).sort(function (a, c) { return new Date(c.created_at) - new Date(a.created_at); });
-    html += '<div class="section"><div class="sechead"><h2>Reviews of ' + esc(name) + ' <span class="chip">' + revs.length + '</span></h2><a class="btn gold" href="' + rateUrl + '">Rate this brokerage</a></div>'
-      + (revs.length ? revs.map(T.renderFirmReview).join('') : '<p class="hint">No one has reviewed ' + esc(name) + ' as a firm yet. Worked with them? Rate the firm here, and <a href="/write-a-review.html">your broker</a> separately.</p>')
-      + '<p class="hint" style="margin-top:8px">Firm reviews rate the brokerage itself — fees, marketing, support, accountability. They don’t change any individual broker’s score.</p></div>';
+    html += '<div class="section"><div class="sechead"><h2>Member ratings of ' + esc(name) + ' <span class="chip">' + revs.length + '</span></h2><a class="btn gold" href="' + rateUrl + '">Rate this brokerage</a></div>'
+      + (revs.length ? revs.map(T.renderFirmReview).join('') : '<p class="hint">No one has rated ' + esc(name) + ' yet.</p>') + '</div>';
     el.innerHTML = html;
   };
 

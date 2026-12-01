@@ -4,13 +4,13 @@
 --
 -- Members can now rate a brokerage directly (Transworld, Sunbelt, a local firm),
 -- separately from rating the individual broker they worked with.
---   * firm_reviews: one review per member per firm, five firm-level parameters
+--   * firm_reviews: one rating per member per firm — 1–5 stars, optional comment
 --   * firms are identified by the slug of their generated page
 --     ("transworld-business-advisors" → /transworld-business-advisors-reviews.html)
 --
 -- SCORE FIREWALL: firm reviews never touch a broker's score, and broker reviews
--- are unchanged. A firm's "from its brokers" rating is computed in the browser
--- from the existing broker scores.
+-- are unchanged. A firm's "average broker review" is computed in the browser
+-- from the existing broker reviews.
 -- ============================================================================
 
 create table if not exists public.firm_reviews (
@@ -41,16 +41,14 @@ begin
   if new.firm_slug !~ '^[a-z0-9][a-z0-9-]{1,90}$' then raise exception 'unknown brokerage'; end if;
   if jsonb_typeof(new.ratings) is distinct from 'object' then raise exception 'ratings must be an object'; end if;
   for k, v in select key, (value)::numeric from jsonb_each_text(new.ratings) loop
-    if k not in ('fees','marketing','support','accountability','recommend') then
+    if k not in ('overall') then
       raise exception 'unknown rating key %', k;
     end if;
     if v < 1 or v > 5 or v <> round(v) then raise exception 'rating % out of range', k; end if;
     n := n + 1;
   end loop;
-  if n = 0 then raise exception 'rate at least one parameter'; end if;
-  if new.side not in ('buyer','seller') then raise exception 'choose buyer or seller'; end if;
-  if length(trim(new.stage)) = 0 then raise exception 'deal stage is required'; end if;
-  if length(trim(new.text)) < 40 then raise exception 'tell us about your experience (at least 40 characters)'; end if;
+  if n = 0 then raise exception 'a star rating is required'; end if;
+  if new.side not in ('','buyer','seller') then raise exception 'side must be buyer or seller'; end if;
   if length(new.text) > 1500 or length(new.firm_name) > 100 or length(new.office) > 80 or length(new.stage) > 40
      or length(new.industry) > 60 or length(new.deal_size) > 30 or length(new.mod_note) > 500 then
     raise exception 'text too long';

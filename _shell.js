@@ -34,7 +34,7 @@
     { h: 'Tools', links: [
       ['/find-my-perfect-broker.html', 'Find My Perfect Broker'],
       ['/business-valuation-calculator.html', 'Valuation calculator'],
-      ['/business-brokerage-firms.html', 'Brokerages'],
+      ['/brokerage-rankings.html', 'Brokerage rankings'],
       ['/business-brokers-by-state.html', 'Brokers by state'],
       ['/tools.html', 'All tools'] ] },
     { h: 'Company', links: [
