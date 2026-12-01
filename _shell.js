@@ -22,17 +22,19 @@
     { h: 'For sellers', links: [
       ['/find-my-perfect-broker.html', 'Find a broker'],
       ['/write-a-review.html', 'Write a review'],
+      ['/write-a-review.html?mode=firm', 'Rate a brokerage'],
       ['/prospective-sellers.html', 'Guides for sellers'],
       ['/business-valuation-calculator.html', 'What is my business worth?'] ] },
     { h: 'For buyers', links: [
       ['/', 'Browse brokers'],
       ['/write-a-review.html', 'Write a review'],
+      ['/write-a-review.html?mode=firm', 'Rate a brokerage'],
       ['/prospective-buyers.html', 'Guides for buyers'],
       ['/account.html', 'My List & deal tracker'] ] },
     { h: 'Tools', links: [
       ['/find-my-perfect-broker.html', 'Find My Perfect Broker'],
       ['/business-valuation-calculator.html', 'Valuation calculator'],
-      ['/brokerage-rankings.html', 'Brokerage rankings'],
+      ['/business-brokerage-firms.html', 'Brokerages'],
       ['/business-brokers-by-state.html', 'Brokers by state'],
       ['/tools.html', 'All tools'] ] },
     { h: 'Company', links: [

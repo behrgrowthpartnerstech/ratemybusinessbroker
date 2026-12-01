@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Best Business Brokerages — Ranked by Client Reviews | The Broker Index</title>
-<meta name="description" content="Business brokerage firms ranked by independent client reviews: firm score, consistency across agents, and review coverage. Filter by state to find the best-rated brokerages near you, and see how each firm's agents compare.">
+<title>Business Brokerage Rankings | The Broker Index</title>
+<meta name="description" content="How The Broker Index will rank business brokerage firms once there are enough client reviews: firm score, consistency across agents, and review coverage. Until then, each brokerage has its own rated page.">
 <link rel="canonical" href="https://ratemybusinessbroker.com/brokerage-rankings.html">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:title" content="Best business brokerages, ranked by client reviews"><meta property="og:description" content="Firm score, consistency across agents, review coverage. Filter by state."><meta property="og:url" content="https://ratemybusinessbroker.com/brokerage-rankings.html"><meta property="og:image" content="https://ratemybusinessbroker.com/og-image.png">
@@ -19,8 +19,8 @@
 <main class="wrap app">
   <div class="pagehead" style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap">
     <div style="max-width:720px">
-      <h1 id="h1">Best business brokerages</h1>
-      <p class="lead">Ranked on firm score (70%), consistency across agents (20%) and review coverage (10%). A firm needs <span id="minfirm"></span> reviews across at least <span id="minag"></span> scored agents to be ranked. <a href="/methodology.html">Full methodology</a></p>
+      <h1 id="h1">Brokerage rankings</h1>
+      <p class="lead" id="lead">Ranked on firm score (70%), consistency across agents (20%) and review coverage (10%). A firm needs <span id="minfirm"></span> reviews across at least <span id="minag"></span> scored agents to be ranked. <a href="/methodology.html">Full methodology</a></p>
       <p style="font-size:14.5px;margin-top:6px">Looking for a specific firm? See <a href="/business-brokerage-firms.html"><b>all brokerage firms compared</b></a>, each with its own reviews page.</p>
     </div>
     <select class="sel" id="f-state" onchange="S.state=this.value;paint()"><option value="">All states</option></select>
@@ -46,8 +46,15 @@ const trend = t => t==null ? '<span class="trend flat">—</span>' : Math.abs(t)
 function paint(){
   const all = TBI.firms().filter(f=>!S.state || f.states.includes(S.state));
   $('#h1').textContent = 'Best business brokerages' + (S.state?' in '+STATES[S.state]:'');
-  document.title = $('#h1').textContent + ' — Ranked by Client Reviews | The Broker Index';
+  document.title = $('#h1').textContent + ' | The Broker Index';
   if (S.firm) return firmReport(all.find(f=>f.firm===S.firm));
+  if (!TBI.RANK_FIRMS){
+    $('#f-state').hidden = true;
+    $('#h1').textContent = 'Brokerage rankings'; document.title = 'Business Brokerage Rankings | The Broker Index';
+    $('#lead').innerHTML = 'Brokerage rankings aren’t published yet. <a href="/methodology.html">How scores work</a>';
+    $('#out').innerHTML = `<div class="panel" style="text-align:center;padding:40px"><h2>We’re not ranking brokerages yet</h2><p class="sub" style="margin:8px auto 0;max-width:560px">Ranking firms against each other takes far more reviews than exist today, and a ranking built on thin data would mislead more than it helps. In the meantime every brokerage has its own page with a firm rating — rated directly by members and calculated from its brokers’ ratings.</p><div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn navy" href="/business-brokerage-firms.html">See all brokerages</a><a class="btn gold" href="/write-a-review.html?mode=firm">Rate a brokerage</a></div></div>`;
+    return;
+  }
   const ranked = all.filter(f=>f.eligible).sort((a,b)=>b.composite-a.composite);
   const unranked = all.filter(f=>!f.eligible && f.reviews>0).length;
   $('#out').innerHTML = ranked.length ? `<table class="rtable"><thead><tr><th>Rank</th><th>Brokerage</th><th class="r">Firm score</th><th class="hide-m">Consistency</th><th class="r hide-m">Agents scored</th><th class="r hide-m">Reviews</th><th class="r">Trend</th></tr></thead><tbody>

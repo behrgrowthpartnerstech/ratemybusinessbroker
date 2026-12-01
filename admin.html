@@ -16,6 +16,7 @@
   <div class="pagehead"><h1>Admin</h1><p class="sub">Only your account can see this — enforced by the database, not by this page.</p></div>
   <div class="tabs" id="tabs">
     <button class="on" data-t="pending" onclick="tab('pending')">Pending reviews</button>
+    <button data-t="firmpending" onclick="tab('firmpending')">Pending firm reviews</button>
     <button data-t="requests" onclick="tab('requests')">Broker requests</button>
     <button data-t="claims" onclick="tab('claims')">Claims</button>
     <button data-t="verif" onclick="tab('verif')">Verification</button>
@@ -46,6 +47,14 @@ async function load(){
       <div class="ract" style="gap:8px;flex-wrap:wrap">
         ${req && !req.broker_id ? `<button class="btn navy sm" onclick="approveReq('${req.id}')">Create broker &amp; publish</button><button class="btn line sm" onclick="linkExisting('${v.id}')">Link to existing broker…</button>` : `<button class="btn navy sm" onclick="publish('${v.id}')">Publish</button>`}
         <button class="btn danger sm" onclick="reject('${v.id}')">Reject</button></div></div>`; }).join('') : '<p class="hint">Nothing pending.</p>';
+  }
+  if (cur==='firmpending'){
+    const r=await sb.from('firm_reviews').select('*').eq('status','pending').order('created_at');
+    const rows=r.data||[];
+    $('#out').innerHTML = r.error ? '<p class="hint">Run migration-13-firm-reviews.sql in Supabase to enable brokerage reviews.</p>' : rows.length ? rows.map(v=>`<div class="rev"><div class="rtop"><span class="who">FIRM: ${esc(v.firm_name||v.firm_slug)}${v.office?' · '+esc(v.office):''}</span><span class="sidetag ${v.side==='seller'?'sell':'buy'}">${v.side}</span><span class="hint">by ${esc(who(v.author_id))}</span><time>${new Date(v.created_at).toLocaleDateString()}</time></div>
+      ${v.mod_note?`<div class="notice" style="margin:8px 0"><span><b>Held:</b> ${esc(v.mod_note)}</span></div>`:''}
+      <div class="rtxt">${esc(v.text)}</div><div class="rctx">${esc([v.stage,v.industry,v.deal_size].filter(Boolean).join(' · '))} · ratings ${esc(JSON.stringify(v.ratings))}</div>
+      <div class="ract" style="gap:8px"><button class="btn navy sm" onclick="firmStatus('${v.id}','published')">Publish</button><button class="btn danger sm" onclick="firmStatus('${v.id}','rejected')">Reject</button></div></div>`).join('') : '<p class="hint">Nothing pending.</p>';
   }
   if (cur==='requests'){
     const r=await sb.from('listing_requests').select('*').eq('status','open').order('created_at');
@@ -94,6 +103,7 @@ async function approveReq(id){ const slug=prompt('Slug for the new broker page (
 async function linkExisting(rid){ const s=prompt('Slug of the existing broker to attach this review to:'); if(!s) return; const b=TBI.brokers.find(x=>x.slug===s.trim()); if(!b) return TBI.toast('No broker with that slug'); const r=await sb.rpc('admin_publish_pending_review',{rid,bid:b.id}); if(r.error) return TBI.toast(r.error.message); TBI.toast('Published on '+b.name); load(); }
 async function publish(rid){ const v=(await sb.from('reviews').select('broker_id').eq('id',rid).single()).data; const r=await sb.rpc('admin_publish_pending_review',{rid,bid:v.broker_id}); if(r.error) return TBI.toast(r.error.message); TBI.toast('Published'); load(); }
 async function reject(rid){ const note=prompt('Reason (the reviewer sees this):'); if(note===null) return; const r=await sb.from('reviews').update({status:'rejected',mod_note:note.slice(0,500)}).eq('id',rid); if(r.error) return TBI.toast(r.error.message); TBI.toast('Rejected'); load(); }
+async function firmStatus(id,status){ let note=''; if(status==='rejected'){ note=prompt('Reason (the reviewer sees this):'); if(note===null) return; } const r=await sb.from('firm_reviews').update(status==='rejected'?{status,mod_note:note.slice(0,500)}:{status}).eq('id',id); if(r.error) return TBI.toast(r.error.message); TBI.toast(status==='published'?'Published':'Rejected'); load(); }
 async function dismissReq(id){ await sb.from('listing_requests').update({status:'dismissed'}).eq('id',id); load(); }
 async function claim(id,status){ if(status==='approved'&&!confirm('Approve? This person becomes the verified owner of the page.')) return; const r=await sb.from('broker_claims').update({status}).eq('id',id); if(r.error) return TBI.toast(r.error.message); TBI.toast('Claim '+status); load(); }
 async function verify(id,uid,ok){ if(ok){ const e=await sb.from('profiles').update({tier:'verified'}).eq('id',uid); if(e.error) return TBI.toast(e.error.message);} await sb.from('verification_requests').update({status:ok?'approved':'rejected'}).eq('id',id); TBI.toast(ok?'Verified granted':'Rejected'); load(); }

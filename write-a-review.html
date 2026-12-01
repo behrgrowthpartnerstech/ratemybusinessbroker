@@ -20,11 +20,28 @@
 <main class="wrap app" style="max-width:760px">
   <div class="pagehead">
     <h1 id="title">Write a review</h1>
-    <p class="lead">Six steps. Rate the parameters you can judge (at least one) and skip the rest. Your name is never shown to the broker — your username, your role (buyer or seller) and the deal context are.</p>
+    <p class="lead" id="lead">Six steps. Rate the parameters you can judge (at least one) and skip the rest. Your name is never shown to the broker — your username, your role (buyer or seller) and the deal context are.</p>
+  </div>
+
+  <div class="choice" id="mode" style="margin-top:6px">
+    <button type="button" data-v="broker" class="on" onclick="setMode('broker')">A broker<small>The individual who handled your deal</small></button>
+    <button type="button" data-v="firm" onclick="setMode('firm')">A brokerage<small>The firm itself: fees, marketing, support</small></button>
   </div>
 
   <form id="form" class="section" onsubmit="event.preventDefault();submitReview()" novalidate>
 
+    <div id="step-firm" hidden>
+      <label class="fl" for="fq"><span class="stepnum">1</span>Which brokerage?</label>
+      <div class="combo">
+        <input class="fi" id="fq" autocomplete="off" placeholder="Start typing a brokerage, e.g. Transworld" oninput="R.fq=this.value;R.firm=null;fdd()" onfocus="fdd()">
+        <div class="dd" id="fdd" hidden></div>
+      </div>
+      <div id="fpicked" class="hint"></div>
+      <label class="fl" for="office" style="font-weight:500">Which office or location? <span class="hint" style="display:inline;font-weight:400">optional</span></label>
+      <input class="fi" id="office" maxlength="80" placeholder="e.g. Transworld of St. Louis">
+    </div>
+
+    <div id="step-broker">
     <label class="fl" for="bq"><span class="stepnum">1</span>Which broker?</label>
     <div class="combo">
       <input class="fi" id="bq" autocomplete="off" placeholder="Start typing a broker's name or firm" oninput="R.q=this.value;R.brokerId=null;R.adding=false;dd()" onfocus="dd()">
@@ -40,6 +57,7 @@
         <div><label class="fl" for="nb-loc" style="margin-top:0">City, state</label><input class="fi" id="nb-loc" maxlength="80" placeholder="Denver, CO"></div>
       </div>
     </div>
+    </div>
 
     <label class="fl"><span class="stepnum">2</span>I was the</label>
     <div class="choice" id="side">
@@ -49,7 +67,7 @@
 
     <div class="cols2" style="grid-template-columns:1fr 1fr">
       <div><label class="fl" for="stage"><span class="stepnum">3</span>Deal stage</label><select class="fi" id="stage"><option value="">Select…</option></select></div>
-      <div><label class="fl"><span class="stepnum">4</span>Deal context</label>
+      <div><label class="fl"><span class="stepnum">4</span>Deal context <span class="hint" id="ctxopt" style="display:inline;font-weight:400" hidden>optional</span></label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select class="fi" id="industry" aria-label="Industry"><option value="">Industry…</option></select><select class="fi" id="size" aria-label="Deal size"><option value="">Deal size…</option></select></div></div>
     </div>
 
@@ -76,11 +94,37 @@
 <script src="/_app.js"></script>
 <script>
 const $ = TBI.$, esc = TBI.esc;
-const R = { q:'', brokerId:null, adding:false, side:'', ratings:{}, editId:null };
+const R = { mode:'broker', q:'', brokerId:null, adding:false, side:'', ratings:{}, editId:null, fq:'', firm:null };
+
+function setMode(m){
+  if (R.editId && m!==R.mode) return;
+  R.mode=m; R.ratings={};
+  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===m));
+  $('#step-firm').hidden = m!=='firm'; $('#step-broker').hidden = m==='firm';
+  $('#title').textContent = R.editId ? 'Edit your review' : (m==='firm' ? 'Rate a brokerage' : 'Write a review');
+  $('#lead').textContent = m==='firm'
+    ? 'Rate the firm itself — its fees and contract terms, marketing, office support and how it stands behind its brokers. Rate the individual broker separately. Your name is never shown to the firm.'
+    : 'Six steps. Rate the parameters you can judge (at least one) and skip the rest. Your name is never shown to the broker — your username, your role (buyer or seller) and the deal context are.';
+  $('#ctxopt').hidden = m!=='firm';
+  const who = m==='firm' ? 'this firm' : 'this broker';
+  $('#side button[data-v=seller] small').textContent = 'I hired '+who+' to sell my business';
+  $('#side button[data-v=buyer] small').textContent = 'I bought, or tried to buy, through '+who;
+  $('#subnote').textContent='Published after a short automated check, usually within a minute.';
+  renderStars();
+}
+function fdd(){
+  const box = $('#fdd'), q = R.fq.trim().toLowerCase();
+  if (R.firm) { box.hidden = true; return; }
+  const hits = q ? TBI.firmList.filter(f=>f.name.toLowerCase().includes(q)).slice(0,8) : TBI.firmList.slice().sort((a,b)=>b.brokers.length-a.brokers.length).slice(0,8);
+  box.innerHTML = hits.length ? hits.map(f=>`<button type="button" onclick="pickFirm('${f.slug}')"><span><b>${esc(f.name)}</b></span><span style="color:var(--mut)">${f.brokers.length} brokers listed</span></button>`).join('')
+    : `<div class="none">${TBI.firmList.length ? 'No brokerage matches "'+esc(R.fq)+'". Firms get a page once two of their brokers are listed — you can still <a href="#" onclick="setMode(\'broker\');return false">review the broker</a>.' : 'Brokerage list is loading…'}</div>`;
+  box.hidden = false;
+}
+function pickFirm(slug){ const f=TBI.firmBySlug(slug); if(!f) return; R.firm=f; $('#fq').value=f.name; $('#fdd').hidden=true; $('#fpicked').innerHTML=`Rating <b>${esc(f.name)}</b> · <a href="/${esc(f.file)}" target="_blank">firm page</a>`; }
 
 function setSide(s){ R.side=s; document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b.dataset.v===s)); renderStars(); }
 function renderStars(){
-  $('#stars').innerHTML = TBI.PARAMS.map(([k,l,sub])=>{
+  $('#stars').innerHTML = (R.mode==='firm' ? TBI.FIRM_PARAMS : TBI.PARAMS).map(([k,l,sub])=>{
     const lab = k==='transparency' ? (R.side==='buyer'?'Transparency':'Transparency') : l;
     const s2 = k==='documentation' && R.side==='buyer' ? 'Listing accuracy, CIM, financials' : sub;
     return `<div class="starrow"><div><div class="lab">${lab}</div><div class="sub">${s2}</div></div><div class="starpick" data-k="${k}">${[1,2,3,4,5].map(i=>`<button type="button" aria-label="${i} of 5" class="${(R.ratings[k]||0)>=i?'on':''}" onclick="R.ratings['${k}']=${i};renderStars()"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.7.8-4.9 4.6 1.3 6.6L12 17.3l-6 3.3 1.3-6.6L2.4 9.4l6.7-.8z"/></svg></button>`).join('')}</div></div>`;
@@ -95,7 +139,7 @@ function dd(){
     + `<button type="button" class="add" onclick="addBroker()">＋ Can't find them? Add a broker</button>`;
   box.hidden = false;
 }
-document.addEventListener('click', e=>{ if(!e.target.closest('.combo')) $('#dd').hidden = true; });
+document.addEventListener('click', e=>{ if(!e.target.closest('.combo')) { $('#dd').hidden = true; $('#fdd').hidden = true; } });
 function pickBroker(id){ const b = TBI.brokers.find(x=>x.id===id); R.brokerId=id; R.adding=false; $('#bq').value=b.name; $('#dd').hidden=true; $('#addbox').hidden=true; $('#picked').innerHTML=`Reviewing <b>${esc(b.name)}</b> · ${esc(b.firm)} · <a href="/broker-${esc(b.slug)}.html" target="_blank">profile</a>`; $('#subnote').textContent='Published after a short automated check, usually within a minute.'; }
 function addBroker(){ R.adding=true; R.brokerId=null; $('#dd').hidden=true; $('#addbox').hidden=false; $('#picked').innerHTML=''; if(!$('#nb-name').value) $('#nb-name').value=R.q.trim(); $('#nb-name').focus(); $('#subnote').textContent='Held until we add the broker, then published. You’ll get a notification.'; }
 
@@ -119,6 +163,7 @@ async function submitReview(){
   const m = $('#msg'); m.className='msg'; m.textContent='';
   if (!TBI.user) return TBI.openAuth('Sign in to publish your review');
   const text = $('#text').value.trim();
+  if (R.mode==='firm') return submitFirm(text);
   const problems = [];
   if (!R.brokerId && !(R.adding && $('#nb-name').value.trim())) problems.push('pick a broker, or add one');
   if (!R.side) problems.push('buyer or seller');
@@ -157,6 +202,44 @@ async function submitReview(){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
+async function submitFirm(text){
+  const m = $('#msg'), problems = [];
+  if (!R.firm) problems.push('pick a brokerage');
+  if (!R.side) problems.push('buyer or seller');
+  if (!$('#stage').value) problems.push('deal stage');
+  if (Object.keys(R.ratings).length < 1) problems.push('at least one rating');
+  if (text.length < 40) problems.push('at least 40 characters about your experience');
+  if (problems.length){ m.className='msg err'; m.textContent='Still needed: '+problems.join(', ')+'.'; return; }
+  const lf = localFlags(text);
+  if (lf.length){ m.className='msg err'; m.textContent = lf.join('. ')+'. Please remove it — reviews can’t include contact details or links.'; return; }
+  const btn = $('#submit'); btn.disabled = true; btn.textContent = 'Checking…';
+  const sc = await screen(text, R.side);
+  if (sc.ok === false){
+    btn.disabled=false; btn.textContent=R.editId?'Update review':'Submit review';
+    m.className='msg err'; m.innerHTML = '<b>Please edit before publishing:</b><ul style="margin:6px 0 0 18px">'+(sc.issues||[]).map(i=>`<li>${esc(i)}</li>`).join('')+'</ul>';
+    return;
+  }
+  const status = sc.ok === true ? 'published' : 'pending';
+  const row = { firm_slug:R.firm.slug, firm_name:R.firm.name, office:$('#office').value.trim(), author_id:TBI.user.id, ratings:R.ratings, side:R.side,
+    stage:$('#stage').value, industry:$('#industry').value, deal_size:$('#size').value, text, status, mod_note: sc.ok === null ? 'automated screen unavailable — needs human review' : '' };
+  const r = R.editId ? await TBI.sb.from('firm_reviews').update(row).eq('id',R.editId) : await TBI.sb.from('firm_reviews').insert(row);
+  btn.disabled=false; btn.textContent=R.editId?'Update review':'Submit review';
+  if (r.error){ m.className='msg err'; m.textContent = /unique|duplicate/i.test(r.error.message) ? 'You’ve already reviewed this brokerage — open it from the firm page to edit.' : /firm_reviews|relation|schema cache/i.test(r.error.message) ? 'Brokerage reviews are switching on shortly — please try again later.' : r.error.message; return; }
+  try{ gtag('event','firm_review_submit',{status}); }catch(e){}
+  const f = R.firm;
+  m.className='msg ok';
+  m.innerHTML = status==='published' ? `Published. Thank you. <a href="/${esc(f.file)}">See it on the ${esc(f.name)} page →</a>` : 'Received. A person is checking this one and it will publish shortly.';
+  if (!R.editId){ $('#form').reset(); R.ratings={}; R.side=''; R.firm=null; $('#fpicked').innerHTML=''; setSide(''); }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function loadFirmEdit(id){
+  const r = await TBI.sb.from('firm_reviews').select('*').eq('id',id).single();
+  if (r.error || !r.data || r.data.author_id!==TBI.user.id) return;
+  const v = r.data; setMode('firm'); R.editId = id; pickFirm(v.firm_slug); R.ratings = v.ratings||{}; setSide(v.side||'');
+  $('#office').value=v.office||''; $('#stage').value=v.stage; $('#industry').value=v.industry; $('#size').value=v.deal_size; $('#text').value=v.text; $('#cnt').textContent=v.text.length;
+  $('#title').textContent='Edit your brokerage review'; $('#submit').textContent='Update review';
+}
+
 async function loadEdit(id){
   const r = await TBI.sb.from('reviews').select('*').eq('id',id).single();
   if (r.error || !r.data || r.data.author_id!==TBI.user.id) return;
@@ -173,6 +256,8 @@ async function loadEdit(id){
   $('#text').addEventListener('input', e=>$('#cnt').textContent=e.target.value.length);
   renderStars();
   await TBI.ready; await TBI.load();
+  const fslug = TBI.qs('firm'); if (fslug || TBI.qs('mode')==='firm'){ setMode('firm'); if (fslug) pickFirm(fslug); }
+  const fedit = TBI.qs('firmedit'); if (fedit && TBI.user) loadFirmEdit(fedit);
   const slug = TBI.qs('broker'); if (slug){ const b = TBI.brokers.find(x=>x.slug===slug); if (b) pickBroker(b.id); }
   const edit = TBI.qs('edit'); if (edit && TBI.user) loadEdit(edit);
   if (TBI.me && !R.side && ['buyer','seller'].includes(TBI.me.role)) setSide(TBI.me.role);

@@ -531,7 +531,7 @@ def gen_state_page(st, brokers, city_links=None):
   <div class="crumb"><a href="/">Home</a> › <a href="/business-brokers-by-state.html">Brokers by state</a> › {name}</div>
   <h1>Business Brokers in {name}</h1>
   <p style="max-width:720px">The Broker Index lists <strong>{n} M&amp;A business {plural} in {name}</strong>{city_txt}.{firm_txt} Every broker below has a profile page and is rated by clients on six parameters — separately by buyers and by sellers — using the <a href="/methodology.html">same published methodology</a>. Listings are free and cannot be bought; ratings come only from members.</p>
-  <p style="max-width:720px;font-size:14px">Selling in {name}? <a href="/find-my-perfect-broker.html">Get matched to a broker</a> in two minutes, price realistically with the <a href="/business-valuation-calculator.html">free valuation calculator</a>, and read <a href="/how-business-brokers-get-paid.html">how broker fees work</a> before you sign. See also the <a href="/brokerage-rankings.html?state={st}">best-rated brokerages in {name}</a>.</p>
+  <p style="max-width:720px;font-size:14px">Selling in {name}? <a href="/find-my-perfect-broker.html">Get matched to a broker</a> in two minutes, price realistically with the <a href="/business-valuation-calculator.html">free valuation calculator</a>, and read <a href="/how-business-brokers-get-paid.html">how broker fees work</a> before you sign. See also <a href="/business-brokerage-firms.html">every brokerage firm we track</a>, each with its own reviews page.</p>
   {city_nav}
 {state_glance_html(st, brokers, city_links)}
 
@@ -631,16 +631,19 @@ def gen_firm_page(slug, brand, brokers, national=True):
         v = [float(x) for x in (r.get('ratings') or {}).values() if 1 <= float(x) <= 5]
         return (sum(v) / len(v)) * 2 if v else None
     ov = [x for x in (overall(r) for r in revs) if x is not None]
+    # Static fallback for crawlers; _app.js (renderFirmLive) replaces it with the live
+    # firm rating: direct firm reviews + the rating calculated from its brokers.
     if len(ov) >= 5:
         avg = sum(ov) / len(ov)
-        scorebox = (f'<div class="panel navy"><div class="scorebox"><div class="lab">Average across {brand} brokers listed here</div>'
-                    f'<div class="big">{avg:.2f}<small>/ 10</small></div><div class="n">{len(ov)} review{"" if len(ov)==1 else "s"} · plain average, see <a href="/methodology.html" style="color:inherit;text-decoration:underline">methodology</a></div></div></div>')
-        agg_txt = f"Across the {brand} brokers listed on The Broker Index, clients currently rate their experience {avg:.1f}/10 over {len(ov)} published reviews. Office quality varies, so check the individual broker's page."
+        from_brokers = (f'<div class="big">{avg:.2f}<small>/ 10</small></div><div class="n">{len(ov)} review{"" if len(ov)==1 else "s"} of its brokers</div>')
+        agg_txt = f"Across the {brand} brokers listed on The Broker Index, clients currently rate their experience {avg:.1f}/10 over {len(ov)} published reviews. Members can also rate {brand} directly as a firm on this page. Office quality varies, so check the individual broker's page."
     else:
-        scorebox = ('<div class="panel"><div class="scorebox"><div class="lab">Brand-wide rating</div>'
-                    '<div class="big" style="font-size:18px;color:var(--mut)">Collecting reviews</div>'
-                    f'<div class="n">Ratings appear per broker below as clients submit them</div></div></div>')
-        agg_txt = f"Not enough published reviews yet for a brand-wide number. Each {brand} broker's own page shows their rating as soon as clients submit reviews."
+        from_brokers = '<div class="big" style="font-size:20px;color:var(--mut)">Not yet rated</div><div class="n">Fills in as its brokers are reviewed</div>'
+        agg_txt = f"Not enough published reviews yet for a firm-wide number. Members can rate {brand} directly as a firm on this page, and each {brand} broker's own page shows their rating as soon as clients submit reviews."
+    rate_url = f'/write-a-review.html?firm={slug}'
+    scorebox = (f'<div class="cols3"><div class="panel navy"><div class="scorebox"><div class="lab">Firm rating</div><div class="big" style="font-size:20px">Collecting reviews</div><div class="n">Direct firm reviews + its brokers’ ratings</div></div></div>'
+                f'<div class="panel"><div class="scorebox"><div class="lab">Rated directly</div><div class="big" style="font-size:20px;color:var(--mut)">Not yet rated</div><div class="n"><a href="{rate_url}">Rate {esc(brand)}</a></div></div></div>'
+                f'<div class="panel"><div class="scorebox"><div class="lab">From its brokers’ ratings</div>{from_brokers}</div></div></div>')
     title = f'{brand} Reviews — Independent Broker Ratings | The Broker Index'
     desc = (f'Independent client reviews of {brand} business brokers: {n} brokers listed across {nstates} states, each rated separately by the sellers and buyers who worked with them. Not affiliated with {brand}.')
     itemlist = {"@context":"https://schema.org","@type":"ItemList","name":f"{brand} brokers on The Broker Index","numberOfItems":n,
@@ -664,9 +667,12 @@ def gen_firm_page(slug, brand, brokers, national=True):
   <div class="crumb"><a href="/">Home</a> › <a href="/business-brokerage-firms.html">Brokerages</a> › {esc(brand)}</div>
   <h1>{esc(brand)} Reviews</h1>
   <p style="max-width:720px">Looking for independent reviews of <strong>{esc(brand)}</strong>? The Broker Index lists <strong>{n} {esc(brand)} brokers across {nstates} states</strong>, each rated separately — on professionalism, transparency, consistency, collaboration, command of the deal and documentation — by the sellers and buyers who actually worked with them. National brands operate through local offices, so the broker matters more than the logo: two offices of the same network can deliver very different experiences. The Broker Index is independent and not affiliated with {esc(brand)}; listings are free and <a href="/methodology.html">rankings cannot be bought</a>.</p>
-  <div class="cols3 section">{scorebox}
+  <div class="section" id="firm-live" data-firm="{esc(slug)}">{scorebox}
+    <div class="section"><div class="sechead"><h2>Reviews of {esc(brand)}</h2><a class="btn gold" href="{rate_url}">Rate this brokerage</a></div></div>
+  </div>
+  <div class="cols2 section" style="grid-template-columns:1fr 1fr">
     <div class="panel"><b>Before you sign with any office</b><p class="sub">Read <a href="/questions-to-ask-a-business-broker.html">the 8 questions to ask first</a> and <a href="/business-broker-listing-agreement-red-flags.html">the listing-agreement red flags</a>.</p></div>
-    <div class="panel"><b>Worked with {esc(brand)}?</b><p class="sub"><a href="/write-a-review.html">Write a review</a> of your broker — three minutes, screened for authenticity, good or bad.</p></div>
+    <div class="panel"><b>Worked with {esc(brand)}?</b><p class="sub"><a href="{rate_url}">Rate the firm</a> — fees, marketing, support — and <a href="/write-a-review.html">review your broker</a> separately. Three minutes each, screened for authenticity, good or bad.</p></div>
   </div>
 {sections}
 
@@ -680,12 +686,12 @@ def gen_firm_page(slug, brand, brokers, national=True):
 {guides_panel('')}
 
   <div class="cta">
-    <h4>Worked with a {esc(brand)} broker? Rate the experience</h4>
-    <p>Your review is what makes office-by-office quality visible to the next owner. Three minutes, six parameters, screened before publication.</p>
-    <a href="/write-a-review.html">Write a review →</a>
+    <h4>Worked with {esc(brand)}? Rate the firm</h4>
+    <p>Fees and contract terms, marketing, office support, accountability. Your review is what makes firm quality visible to the next owner. Screened before publication.</p>
+    <a href="{rate_url}">Rate this brokerage →</a>
   </div>
 </div>
-'''
+<script>document.addEventListener('DOMContentLoaded',function(){{ var t=setInterval(function(){{ if(window.TBI){{ clearInterval(t); TBI.ready.then(function(){{ TBI.renderFirmLive(document.getElementById('firm-live')); }}); }} }},30); }});</script>'''
     return fname, head(title, desc, fname, jsonld) + body + FOOT
 
 def gen_firm_index(firm_rows):
@@ -699,39 +705,38 @@ def gen_firm_index(firm_rows):
         avg = sum(ov) / len(ov) if len(ov) >= 5 else None
         nst = len({b['state'] for b in lst if b['state'] in STATES})
         rows.append((name, f, len(lst), nst, avg, len(ov), national))
-    rows.sort(key=lambda r: (r[4] is None, -(r[4] or 0), -r[2], r[0].lower()))
-    rated = sum(1 for r in rows if r[4] is not None)
+    # Not a ranking: firms are listed by size, never ordered by score (owner decision, Dec 1 2026).
+    rows.sort(key=lambda r: (-r[2], r[0].lower()))
     trs = ''.join(
-        f'<tr><td style="padding:10px 8px;color:var(--mut)">{i+1}</td>'
+        f'<tr>'
         f'<td style="padding:10px 8px"><a href="/{f}"><b>{esc(n)}</b></a>{" <span class=\"chip\">National</span>" if nat else ""}</td>'
         f'<td style="padding:10px 8px;text-align:right">{c}</td><td style="padding:10px 8px;text-align:right">{s}</td>'
-        f'<td style="padding:10px 8px;text-align:right">{(f"<b>{a:.1f}</b>/10" if a is not None else "<span style=\"color:var(--mut)\">Not yet rated</span>")}</td>'
-        f'<td style="padding:10px 8px;text-align:right">{rv}</td></tr>'
+        f'<td style="padding:10px 8px;text-align:right">{(f"{a:.1f}/10" if a is not None else "<span style=\"color:var(--mut)\">Not yet rated</span>")}</td>'
+        f'<td style="padding:10px 8px;text-align:right">{rv}</td>'
+        f'<td style="padding:10px 8px;text-align:right"><a href="/write-a-review.html?firm={f[:-len("-reviews.html")]}">Rate</a></td></tr>'
         for i, (n, f, c, s, a, rv, nat) in enumerate(rows))
-    title = f'Business Brokerage Firms Ranked — {len(rows)} Firms Compared | The Broker Index'
-    desc = f'Compare {len(rows)} business brokerage firms, from national networks like Transworld and Sunbelt to local brokerages, by client ratings, brokers listed and states covered.'
+    title = f'Business Brokerage Firms — {len(rows)} Firms Reviewed | The Broker Index'
+    desc = f'{len(rows)} business brokerage firms, from national networks like Transworld and Sunbelt to local brokerages: brokers listed, states covered, and independent client reviews of each firm and its brokers.'
     itemlist = {"@context":"https://schema.org","@type":"ItemList","name":"Business brokerage firms","numberOfItems":len(rows),
         "itemListElement":[{"@type":"ListItem","position":i+1,"name":r[0],"url":f"{SITE}/{r[1]}"} for i, r in enumerate(rows)]}
     jsonld = '<script type="application/ld+json">\n' + json.dumps(itemlist, ensure_ascii=False) + '\n</script>'
-    note = (f'{rated} firm{"" if rated==1 else "s"} have enough client reviews (5+) for a firm-wide score and are ranked first by it; the rest are listed by number of brokers until their reviews come in.'
-            if rated else 'No firm has five or more client reviews yet, so firms are listed by number of brokers for now. As reviews come in, firms with 5+ reviews are ranked by their average client score.')
     body = f'''
 <div class="wide">
   <div class="crumb"><a href="/">Home</a> › Brokerage firms</div>
-  <h1>Business brokerage firms, ranked</h1>
-  <p style="max-width:720px">{len(rows)} brokerage firms with two or more brokers on The Broker Index, from national networks to single-office shops. A firm's score is the plain average of every published client review of its listed brokers. {note} Rankings can't be bought; see the <a href="/methodology.html">methodology</a>.</p>
+  <h1>Business brokerage firms</h1>
+  <p style="max-width:720px">{len(rows)} brokerage firms with two or more brokers on The Broker Index, from national networks to single-office shops, listed by size. Each firm has its own page where members rate the firm directly, alongside a rating calculated from its brokers' reviews. <b>Firms are not ranked against each other yet</b> — that waits until there are enough reviews to make it fair. The score below is the plain average of published reviews of a firm's brokers, shown once it has 5 or more. See the <a href="/methodology.html">methodology</a>.</p>
   <div style="overflow-x:auto;margin-top:18px">
   <table style="width:100%;border-collapse:collapse;font-size:15px;min-width:640px">
     <thead><tr style="text-align:left;font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--ink)">
-      <th style="padding:10px 8px">#</th><th style="padding:10px 8px">Firm</th><th style="padding:10px 8px;text-align:right">Brokers</th><th style="padding:10px 8px;text-align:right">States</th><th style="padding:10px 8px;text-align:right">Client score</th><th style="padding:10px 8px;text-align:right">Reviews</th></tr></thead>
+      <th style="padding:10px 8px">Firm</th><th style="padding:10px 8px;text-align:right">Brokers</th><th style="padding:10px 8px;text-align:right">States</th><th style="padding:10px 8px;text-align:right">Brokers' score</th><th style="padding:10px 8px;text-align:right">Reviews</th><th style="padding:10px 8px"></th></tr></thead>
     <tbody>{trs}</tbody>
   </table>
   </div>
   <p style="font-size:13px;color:var(--mut);margin-top:12px">Individual brokers matter more than the logo: two offices of the same firm can deliver very different experiences. Compare the brokers themselves on each firm's page, or <a href="/business-brokers-by-state.html">browse brokers by state</a>.</p>
   <div class="cta">
     <h4>Worked with one of these firms?</h4>
-    <p>Rate the broker you worked with. Every review counts toward their firm's score.</p>
-    <a href="/write-a-review.html">Write a review →</a>
+    <p>Rate the firm itself, and the broker you worked with. Both show on the firm's page.</p>
+    <a href="/write-a-review.html?mode=firm">Rate a brokerage →</a>
   </div>
 </div>
 '''
@@ -858,6 +863,11 @@ def main():
         open(os.path.join(OUT, fname), 'w').write(page)
         firm_files.append(fname)
         firm_rows.append((name, fname, lst, national))
+    # firms.json: firm slug → name, page and listed broker slugs. _app.js uses it to group
+    # brokers into firms (brand roll-up) and the review form uses it to pick a brokerage.
+    firms_json = [{'slug': f[:-len('-reviews.html')], 'name': n, 'file': f, 'national': nat,
+                   'brokers': sorted(b['slug'] for b in lst)} for n, f, lst, nat in firm_rows]
+    open(os.path.join(OUT, 'firms.json'), 'w').write(json.dumps(firms_json, ensure_ascii=False, separators=(',', ':')))
     fname, page = gen_firm_index(firm_rows)
     open(os.path.join(OUT, fname), 'w').write(page)
     firm_files.append(fname)
