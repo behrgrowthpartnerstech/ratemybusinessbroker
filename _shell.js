@@ -19,23 +19,20 @@
   var CTA = { href: '/find-my-perfect-broker.html', label: 'Find My Perfect Broker', key: 'quiz' };
 
   var FOOTER = [
-    { h: 'Reviews', links: [
-      ['/write-a-review.html', 'Rate a broker'],
-      ['/write-a-review.html?mode=firm', 'Rate a brokerage'],
-      ['/brokerage-rankings.html', 'Brokerage rankings'],
-      ['/methodology.html#moderation', 'How reviews work'] ] },
     { h: 'For sellers', links: [
       ['/find-my-perfect-broker.html', 'Find a broker'],
+      ['/write-a-review.html', 'Write a review'],
       ['/prospective-sellers.html', 'Guides for sellers'],
       ['/business-valuation-calculator.html', 'What is my business worth?'] ] },
     { h: 'For buyers', links: [
       ['/', 'Browse brokers'],
+      ['/write-a-review.html', 'Write a review'],
       ['/prospective-buyers.html', 'Guides for buyers'],
       ['/account.html', 'My List & deal tracker'] ] },
     { h: 'Tools', links: [
       ['/find-my-perfect-broker.html', 'Find My Perfect Broker'],
       ['/business-valuation-calculator.html', 'Valuation calculator'],
-      ['/sde-calculator.html', 'SDE calculator'],
+      ['/brokerage-rankings.html', 'Brokerage rankings'],
       ['/business-brokers-by-state.html', 'Brokers by state'],
       ['/tools.html', 'All tools'] ] },
     { h: 'Company', links: [
