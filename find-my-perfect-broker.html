@@ -117,7 +117,7 @@ function renderResults(){
     <div class="panel navy" style="margin-top:16px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap">
       <div><h3>${A.picked.size?`Introduce me to ${A.picked.size} broker${A.picked.size===1?'':'s'}`:'Want us to make the introduction?'}</h3><p class="sub">We email you and the broker together. No obligation. Your details go only to the brokers you pick.</p></div>
       <button class="btn gold" ${A.picked.size?'':'disabled'} onclick="introForm()">Request introductions</button></div>
-    <div style="margin-top:12px;display:flex;gap:14px;align-items:center"><button class="lnk" style="color:var(--gold)" onclick="restart()">Start over</button><a class="lnk" href="/?state=${A.state}">Browse all ${STATES[A.state]} brokers</a></div>`;
+    <div style="margin-top:12px;display:flex;gap:14px;align-items:center"><button class="lnk" style="color:var(--gold)" onclick="restart()">Start over</button><a rel="nofollow" class="lnk" href="/?state=${A.state}">Browse all ${STATES[A.state]} brokers</a></div>`;
 }
 function togglePick(id){ A.picked.has(id)?A.picked.delete(id):A.picked.add(id); renderResults(); }
 function restart(){ Object.assign(A,{step:1,state:'',industry:'',size:'',timeline:'',priorities:[],picked:new Set(),results:[]}); renderQuiz(); }

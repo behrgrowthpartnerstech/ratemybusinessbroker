@@ -283,7 +283,7 @@
 
   T.renderFirmReview = function (r) {
     var p = T.profilesById[r.author_id] || {}, mine = T.user && r.author_id === T.user.id, v = reviewStars(r);
-    return '<div class="rev"><div class="rtop"><a class="who" href="/account.html?u=' + esc(p.username || '') + '">' + esc(p.username || 'Member') + '</a>'
+    return '<div class="rev"><div class="rtop"><a rel="nofollow" class="who" href="/account.html?u=' + esc(p.username || '') + '">' + esc(p.username || 'Member') + '</a>'
       + (p.tier === 'verified' ? '<span class="vbadge">Verified</span>' : '')
       + (r.side === 'seller' ? '<span class="sidetag sell">Seller</span>' : r.side === 'buyer' ? '<span class="sidetag buy">Buyer</span>' : '')
       + (r.status === 'pending' ? '<span class="pendtag">Pending</span>' : '')
@@ -291,7 +291,7 @@
       + '<time>' + fmtDate(r.created_at) + '</time></div>'
       + (r.text ? '<div class="rtxt">' + esc(r.text) + '</div>' : '')
       + (r.office ? '<div class="rctx">' + esc(r.office) + '</div>' : '')
-      + (mine ? '<div class="ract"><a href="/write-a-review.html?firmedit=' + r.id + '">Edit</a></div>' : '')
+      + (mine ? '<div class="ract"><a rel="nofollow" href="/write-a-review.html?firmedit=' + r.id + '">Edit</a></div>' : '')
       + '</div>';
   };
 
@@ -316,7 +316,7 @@
   T.renderReview = function (r, opts) {
     opts = opts || {};
     var p = T.profilesById[r.author_id] || {}, ov = T.reviewOverall(r), mine = T.user && r.author_id === T.user.id;
-    var who = opts.brokerLink ? '<a class="who" href="/broker-' + esc(opts.brokerLink) + '.html">' + esc(opts.brokerName || 'Broker') + '</a>' : '<a class="who" href="/account.html?u=' + esc(p.username || '') + '">' + esc(p.username || 'Member') + '</a>';
+    var who = opts.brokerLink ? '<a class="who" href="/broker-' + esc(opts.brokerLink) + '.html">' + esc(opts.brokerName || 'Broker') + '</a>' : '<a rel="nofollow" class="who" href="/account.html?u=' + esc(p.username || '') + '">' + esc(p.username || 'Member') + '</a>';
     return '<div class="rev" id="rev-' + r.id + '"><div class="rtop">' + who
       + (p.tier === 'verified' ? '<span class="vbadge">Verified</span>' : '')
       + (r.side === 'seller' ? '<span class="sidetag sell">Seller</span>' : r.side === 'buyer' ? '<span class="sidetag buy">Buyer</span>' : '')
@@ -326,7 +326,7 @@
       + (r.text ? '<div class="rtxt">' + esc(r.text) + '</div>' : '')
       + '<div class="rctx">' + esc([r.stage, r.industry, r.deal_size, r.ctx].filter(Boolean).join(' · ')) + '</div>'
       + '<div class="ract">' + T.voteWidget(r.id)
-      + (mine ? '<a href="/write-a-review.html?edit=' + r.id + '">Edit</a>' : '<button onclick="TBI.reportReview(\'' + r.id + '\')">Report</button>')
+      + (mine ? '<a rel="nofollow" href="/write-a-review.html?edit=' + r.id + '">Edit</a>' : '<button onclick="TBI.reportReview(\'' + r.id + '\')">Report</button>')
       + (T.me && T.me.is_admin ? '<button class="danger" onclick="TBI.adminRemoveReview(\'' + r.id + '\')">Remove (admin)</button>' : '')
       + '</div></div>';
   };
@@ -415,7 +415,7 @@
     }
     var bio = b.bio ? '<div class="panel section"><h2 style="font-size:20px">About ' + esc(first) + '</h2><p style="margin-top:8px;font-size:15px;line-height:1.6;color:var(--ink2);white-space:pre-wrap">' + esc(b.bio) + '</p><p class="hint" style="margin-top:8px">Written by the broker. Reviews and scores are independent.</p></div>' : '';
     el.innerHTML = '<div class="cols3">' + box('Overall', full, 'navy') + box('Rated by sellers', s, '', 'seller') + box('Rated by buyers', u, '', 'buyer') + '</div>' + cmp + bio
-      + '<div class="section"><div class="sechead"><h2>Reviews <span class="chip">' + revs.length + '</span></h2><a class="btn gold" href="/write-a-review.html?broker=' + esc(slug) + '">Write a review</a></div>'
+      + '<div class="section"><div class="sechead"><h2>Reviews <span class="chip">' + revs.length + '</span></h2><a rel="nofollow" class="btn gold" href="/write-a-review.html?broker=' + esc(slug) + '">Write a review</a></div>'
       + (revs.length ? revs.map(function (r) { return T.renderReview(r); }).join('') : '<p class="hint">No reviews yet. Worked with ' + esc(first) + '? Write the first one.</p>') + '</div>'
       + '<div id="listings"></div>';
     T.renderListings(b, document.getElementById('listings'));

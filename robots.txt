@@ -1,8 +1,18 @@
 User-agent: *
 Allow: /
+# Supabase API paths Google once guessed from page scripts (never real pages)
 Disallow: /brokers
 Disallow: /reviews
 Disallow: /profiles
 Disallow: /rest/
+# Form and filter links: same page with a parameter, never worth indexing
+Disallow: /*?broker=
+Disallow: /*?firm=
+Disallow: /*?state=
+Disallow: /*?mode=
+Disallow: /*?edit=
+Disallow: /*?firmedit=
+Disallow: /*?u=
+Disallow: /*&state=
 
 Sitemap: https://ratemybusinessbroker.com/sitemap.xml

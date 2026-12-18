@@ -215,6 +215,13 @@ FOOT = '''
 </html>
 '''
 
+# Links that only open a form or filter (claim/review for a given broker, ?state= filters) create
+# parameter URLs Google crawls but never indexes. Mark them nofollow so crawl time goes to real pages
+# (robots.txt also disallows these patterns).
+_PARAM_LINK = re.compile(r'<a (?![^>]*\brel=)([^>]*href="/[^"]*\?(?:broker|firm|state|mode|edit|firmedit|u)=[^"]*")')
+def nf(html_text):
+    return _PARAM_LINK.sub(r'<a rel="nofollow" \1', html_text)
+
 def broker_fname(b): return f"broker-{b['slug']}.html"
 
 def specialty_text(spec):
@@ -772,6 +779,45 @@ def gen_state_index(by_state, state_files):
 '''
     return fname, head(title, desc, fname, jsonld, nav='tools') + body + FOOT
 
+# ---------------------------------------------------------------- homepage browse links
+def write_home_browse(by_state, state_files, city_files, firm_rows):
+    """Plain, crawlable links on the homepage (the broker list there is JS-rendered, so without this
+    Google sees almost no path from the homepage to city, firm and guide pages)."""
+    path = os.path.join(OUT, 'index.html')
+    if not os.path.exists(path): return
+    page = open(path).read()
+    a, z = '<!--BROWSE:START-->', '<!--BROWSE:END-->'
+    if a not in page or z not in page: return
+    top_states = sorted(by_state, key=lambda st: -len(by_state[st]))[:12]
+    def city_name(f):
+        m = re.match(r'business-brokers-in-(.+)-([a-z]{2})\.html$', f)
+        return (m.group(1).replace('-', ' ').title() + ', ' + m.group(2).upper()) if m else f
+    city_n = {}
+    for st, lst in by_state.items():
+        for b in lst:
+            c = (b['city'] or '').strip()
+            if c and c != '—': city_n[f'business-brokers-in-{city_slug(c)}-{st.lower()}.html'] = city_n.get(f'business-brokers-in-{city_slug(c)}-{st.lower()}.html', 0) + 1
+    top_cities = sorted(city_files, key=lambda f: -city_n.get(f, 0))[:16]
+    top_firms = sorted(firm_rows, key=lambda r: -len(r[2]))[:12]
+    guides = []
+    if os.path.exists(os.path.join(OUT, 'articles.html')):
+        art = open(os.path.join(OUT, 'articles.html')).read()
+        for h, t in re.findall(r'<a[^>]*href="/([a-z0-9-]+\.html)"[^>]*>\s*(?:<[^>]+>\s*)*([^<]{12,120})<', art):
+            if h not in [g[0] for g in guides] and not h.startswith(('broker-', 'business-brokers-in-')) and h not in ('articles.html', 'index.html'):
+                guides.append((h, html.unescape(t).strip()))
+            if len(guides) >= 12: break
+    col = lambda title, items, more: (f'<div><h3 style="font-size:16px;margin:0 0 8px">{title}</h3><ul style="list-style:none;margin:0;padding:0;font-size:14.5px;line-height:1.9">'
+                                      + ''.join(f'<li><a href="/{f}">{esc(t)}</a></li>' for f, t in items) + f'</ul><a href="/{more[0]}" style="font-size:13.5px;font-weight:600">{more[1]} →</a></div>')
+    block = (a + '\n<section class="wrap" style="margin-top:44px"><h2 style="font-size:22px;margin-bottom:16px">Browse the directory</h2>'
+             '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:26px">'
+             + col('Brokers by state', [(state_files[st], f'{STATES[st]} ({len(by_state[st])})') for st in top_states], ('business-brokers-by-state.html', 'All states'))
+             + col('Popular cities', [(f, city_name(f)) for f in top_cities], ('business-brokers-by-state.html', 'More cities by state'))
+             + col('Brokerages', [(r[1], f'{r[0]} ({len(r[2])})') for r in top_firms], ('business-brokerage-firms.html', 'All brokerages'))
+             + (col('Guides', guides, ('articles.html', 'All guides')) if guides else '')
+             + '</div></section>\n' + z)
+    page = page[:page.index(a)] + block + page[page.index(z) + len(z):]
+    open(path, 'w').write(page)
+
 # ---------------------------------------------------------------- sitemap
 def gen_sitemap(broker_files, state_files, city_files=(), firm_files=()):
     core = [('', '1.0', 'daily'),
@@ -829,7 +875,7 @@ def main():
     for (st, city), lst in sorted(by_city.items(), key=lambda kv: (kv[0][0], kv[0][1])):
         if len(lst) < CITY_PAGE_MIN: continue
         fname, page = gen_city_page(st, city, lst, state_fname_of[st])
-        open(os.path.join(OUT, fname), 'w').write(page)
+        open(os.path.join(OUT, fname), 'w').write(nf(page))
         city_files.append(fname)
         city_page_of[(st, city_slug(city))] = fname
         city_links_by_state[st].append((city, len(lst), fname))
@@ -838,10 +884,10 @@ def main():
     for st, lst in sorted(by_state.items()):
         links = sorted(city_links_by_state.get(st, []), key=lambda x: -x[1])
         fname, page = gen_state_page(st, lst, links)
-        open(os.path.join(OUT, fname), 'w').write(page)
+        open(os.path.join(OUT, fname), 'w').write(nf(page))
         state_files[st] = fname
     fname, page = gen_state_index(by_state, state_files)
-    open(os.path.join(OUT, fname), 'w').write(page)
+    open(os.path.join(OUT, fname), 'w').write(nf(page))
 
     # firm pages: national brands roll up across offices; local brokerages grouped by normalized name
     groups = collections.defaultdict(list)
@@ -862,7 +908,7 @@ def main():
             continue   # never overwrite an article or other hand-made page
         FIRM_PAGE[k] = (fname, name)
         fname, page = gen_firm_page(slug, name, lst, national)
-        open(os.path.join(OUT, fname), 'w').write(page)
+        open(os.path.join(OUT, fname), 'w').write(nf(page))
         firm_files.append(fname)
         firm_rows.append((name, fname, lst, national))
     # firms.json: firm slug → name, page and listed broker slugs. _app.js uses it to group
@@ -871,7 +917,7 @@ def main():
                    'brokers': sorted(b['slug'] for b in lst)} for n, f, lst, nat in firm_rows]
     open(os.path.join(OUT, 'firms.json'), 'w').write(json.dumps(firms_json, ensure_ascii=False, separators=(',', ':')))
     fname, page = gen_firm_index(firm_rows)
-    open(os.path.join(OUT, fname), 'w').write(page)
+    open(os.path.join(OUT, fname), 'w').write(nf(page))
     firm_files.append(fname)
 
     by_firm = collections.defaultdict(list)
@@ -893,8 +939,9 @@ def main():
             'brand_page': (FIRM_PAGE.get(firm_key(b['firm'])) or (None,))[0],
             'brand_name': (FIRM_PAGE.get(firm_key(b['firm'])) or (None, ''))[1],
         }
-        open(os.path.join(OUT, broker_fname(b)), 'w').write(gen_broker_page(b, n_state, ctx))
+        open(os.path.join(OUT, broker_fname(b)), 'w').write(nf(gen_broker_page(b, n_state, ctx)))
         broker_files.append(broker_fname(b))
+    write_home_browse(by_state, state_files, city_files, firm_rows)
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write(gen_sitemap(broker_files, state_files, city_files, firm_files))
     print(f'generated: {len(broker_files)} broker pages, {len(state_files)} state pages + index, '
           f'{len(city_files)} city pages, {len(firm_files)} firm pages, sitemap '
